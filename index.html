@@ -208,7 +208,7 @@ button{cursor:pointer;border:none;background:none;}
 'use strict';
 
 /* ==================== 1. TELEGRAM & HELPERS ==================== */
-const APP_VER = '4.0-modular';
+const APP_VER = '4.2-cup64';
 const SAVE_KEY = 'fm_pro_v4_save';
 const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
 
@@ -315,16 +315,16 @@ function svgFace(player, club, size = 40) {
 
 /* ==================== 3. LEAGUES, FORMATIONS & FALLBACK DATA ==================== */
 const LEAGUES_META = [
-  { id:'epl', name:'АПЛ', country:'Англия', flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', coef:2.0, count:20, rounds:38, ucl:4, uclQ:0, uel:2, uelQ:1, uecl:1, ueclQ:0 },
-  { id:'laliga', name:'Ла Лига', country:'Испания', flag:'🇪🇸', coef:2.0, count:20, rounds:38, ucl:4, uclQ:0, uel:2, uelQ:1, uecl:1, ueclQ:0 },
-  { id:'seriea', name:'Серия А', country:'Италия', flag:'🇮🇹', coef:2.0, count:20, rounds:38, ucl:4, uclQ:0, uel:2, uelQ:1, uecl:1, ueclQ:0 },
-  { id:'bundesliga', name:'Бундеслига', country:'Германия', flag:'🇩🇪', coef:2.0, count:18, rounds:34, ucl:4, uclQ:0, uel:2, uelQ:1, uecl:1, ueclQ:0 },
-  { id:'ligue1', name:'Лига 1', country:'Франция', flag:'🇫🇷', coef:2.0, count:18, rounds:34, ucl:3, uclQ:1, uel:2, uelQ:0, uecl:1, ueclQ:1 },
-  { id:'rpl', name:'РПЛ', country:'Россия', flag:'🇷🇺', coef:1.5, count:16, rounds:30, ucl:1, uclQ:1, uel:1, uelQ:0, uecl:2, ueclQ:1 },
-  { id:'upl', name:'УПЛ', country:'Украина', flag:'🇺🇦', coef:1.5, count:16, rounds:30, ucl:1, uclQ:1, uel:1, uelQ:0, uecl:2, ueclQ:1 },
-  { id:'primeira', name:'Примейра', country:'Португалия', flag:'🇵🇹', coef:1.5, count:18, rounds:34, ucl:2, uclQ:1, uel:1, uelQ:1, uecl:1, ueclQ:0 },
-  { id:'superlig', name:'Суперлига', country:'Турция', flag:'🇹🇷', coef:1.5, count:18, rounds:34, ucl:1, uclQ:1, uel:1, uelQ:0, uecl:2, ueclQ:1 },
-  { id:'eredivisie', name:'Эредивизи', country:'Нидерланды', flag:'🇳🇱', coef:1.5, count:18, rounds:34, ucl:2, uclQ:1, uel:1, uelQ:1, uecl:1, ueclQ:0 }
+  { id:'epl', name:'АПЛ', country:'Англия', cupName:'Кубок Англии (FA Cup)', flag:'🏴󠁧󠁢󠁥󠁮󠁧󠁿', coef:2.0, count:20, rounds:38, ucl:4, uclQ:0, uel:2, uelQ:1, uecl:1, ueclQ:0 },
+  { id:'laliga', name:'Ла Лига', country:'Испания', cupName:'Кубок Испании (Copa del Rey)', flag:'🇪🇸', coef:2.0, count:20, rounds:38, ucl:4, uclQ:0, uel:2, uelQ:1, uecl:1, ueclQ:0 },
+  { id:'seriea', name:'Серия А', country:'Италия', cupName:'Кубок Италии (Coppa Italia)', flag:'🇮🇹', coef:2.0, count:20, rounds:38, ucl:4, uclQ:0, uel:2, uelQ:1, uecl:1, ueclQ:0 },
+  { id:'bundesliga', name:'Бундеслига', country:'Германия', cupName:'Кубок Германии (DFB-Pokal)', flag:'🇩🇪', coef:2.0, count:18, rounds:34, ucl:4, uclQ:0, uel:2, uelQ:1, uecl:1, ueclQ:0 },
+  { id:'ligue1', name:'Лига 1', country:'Франция', cupName:'Кубок Франции (Coupe de France)', flag:'🇫🇷', coef:2.0, count:18, rounds:34, ucl:3, uclQ:1, uel:2, uelQ:0, uecl:1, ueclQ:1 },
+  { id:'rpl', name:'РПЛ', country:'Россия', cupName:'Кубок России', flag:'🇷🇺', coef:1.5, count:16, rounds:30, ucl:1, uclQ:1, uel:1, uelQ:0, uecl:2, ueclQ:1 },
+  { id:'upl', name:'УПЛ', country:'Украина', cupName:'Кубок Украины', flag:'🇺🇦', coef:1.5, count:16, rounds:30, ucl:1, uclQ:1, uel:1, uelQ:0, uecl:2, ueclQ:1 },
+  { id:'primeira', name:'Примейра', country:'Португалия', cupName:'Кубок Португалии (Taça de Portugal)', flag:'🇵🇹', coef:1.5, count:18, rounds:34, ucl:2, uclQ:1, uel:1, uelQ:1, uecl:1, ueclQ:0 },
+  { id:'superlig', name:'Суперлига', country:'Турция', cupName:'Кубок Турции', flag:'🇹🇷', coef:1.5, count:18, rounds:34, ucl:1, uclQ:1, uel:1, uelQ:0, uecl:2, ueclQ:1 },
+  { id:'eredivisie', name:'Эредивизи', country:'Нидерланды', cupName:'Кубок Нидерландов (KNVB Beker)', flag:'🇳🇱', coef:1.5, count:18, rounds:34, ucl:2, uclQ:1, uel:1, uelQ:1, uecl:1, ueclQ:0 }
 ];
 const LEAGUE_FILE_IDS = [...LEAGUES_META.map(l => l.id), 'europe'];
 
@@ -508,6 +508,277 @@ const FALLBACK_CLUBS = {
   ]
 };
 
+
+/* Real 2nd/3rd tier clubs & regional name prefixes for 128-team National Cups (starting from 1/64) */
+const LOWER_DIV_CLUBS = {
+  epl: {
+    real: [
+      'Лестер Сити','Саутгемптон','Ипсвич Таун','Шеффилд Юнайтед','Мидлсбро','Ковентри Сити','Норвич Сити','Вест Бромвич',
+      'Уотфорд','Халл Сити','Блэкберн Роверс','Сток Сити','Бристоль Сити','Суонси Сити','Кардифф Сити','Миллуолл',
+      'КПР','Дерби Каунти','Портсмут','Престон','Шеффилд Уэнсдей','Лутон Таун','Плимут Аргайл','Оксфорд Юнайтед',
+      'Бирмингем Сити','Рексем','Чарльтон Атлетик','Болтон Уондерерс','Уиган Атлетик','Блэкпул','Рединг','Питерборо',
+      'Хаддерсфилд','Барнсли','Ротерем Юнайтед','Линкольн Сити','Уиком Уондерерс','Эксетер Сити','Стокпорт Каунти','Мансфилд Таун',
+      'Стивенидж','Лейтон Ориент','Бристоль Роверс','Шрусбери Таун','Нортгемптон','Кембридж Юнайтед','Бёртон Альбион','Кроули Таун',
+      'Уимблдон','Ноттс Каунти','Брэдфорд Сити','Донкастер Роверс','Джиллингем','Гримсби Таун','Карлайл Юнайтед','Транмир Роверс',
+      'Колчестер Юнайтед','Крю Александра','Уолсолл','Порт Вейл','Солфорд Сити','МК Донс','Суиндон Таун','Честерфилд',
+      'Бромли','Флитвуд Таун','Челтенхэм','Харрогейт','Ньюпорт Каунти','Моркам','Аккрингтон','Барроу',
+      'Форест Грин','Олдем Атлетик','Рочдейл','Саутенд Юнайтед','Йорк Сити','Барнет','Хартлпул','Дагенем',
+      'Олдершот','Гейтсхед','Галифакс Таун','Солихалл Мурс','Саттон Юнайтед','Истли','Уокинг','Мейденхед',
+      'Йовил Таун','Тамуорт','Бостон Юнайтед','Брейнтри Таун','Уилдстоун','Олтрингем','Эббсфлит','Файлд',
+      'Торки Юнайтед','Киддерминстер','Сканторп Юнайтед','Честер','Дарлингтон','Херефорд','Бат Сити','Доркинг',
+      'Борхэм Вуд','Сент-Олбанс','Уэртинг','Мейдстон Юнайтед'
+    ],
+    pfx: ['Сити','Юнайтед','Таун','Роверс','Атлетик','Уондерерс'],
+    cities: ['Кент','Эссекс','Суррей','Дорсет','Девон','Сомерсет','Уилтшир','Беркшир','Дарем','Камбрия','Корнуолл','Норфолк']
+  },
+  laliga: {
+    real: [
+      'Леганес','Лас-Пальмас','Вальядолид','Спортинг Хихон','Реал Сарагоса','Депортиво','Расинг Сантандер','Альмерия',
+      'Гранада','Кадис','Эйбар','Тенерифе','Малага','Альбасете','Уэска','Бургос',
+      'Мирандес','Кордова','Кастельон','Эльденсе','Картахена','Расинг Ферроль','Андорра','Аморебьета',
+      'Алькоркон','Вильярреал Б','Реал Сосьедад Б','Барселона Атлетик','Реал Мадрид Кастилья','Мурсия','Эркулес','Химнастик',
+      'Ибица','Понферрадина','Культураль Леонеса','Сабадель','Корнелья','Луго','Рекреативо','Алькояно',
+      'Интерсити','Мерида','Сеута','Антекера','Санлукеньо','Альхесирас','Линарес','Мелилья',
+      'Фуэнлабрада','Райо Махадаонда','Унионистас','Самора','Оренсе','Арентейро','Сестао Ривер','Баракальдо',
+      'Аморебьета Б','Тарасона','Логроньес','Калаорра','Туделано','Нумансия','Саламанка','Авила',
+      'Сеговия','Гвадалахара','Талавера','Бадахос','Касереньо','Херес','Марбелья','Линенсе',
+      'Эстепона','УКАМ Мурсия','Йеклано','Ориуэла','Торрент','Сагунто','Бадалона','Эуропа',
+      'Сант-Андреу','Льейда','Террасса','Олот','Атлетико Балеарес','Пенья Депортива','Форментера','Менсахеро',
+      'Сан-Фернандо','Толедо','Конкенсе','Ильескас','Навалькарнеро','Сан-Себастьян Рейес','Мостолес','Алкала',
+      'Понтеведра','Компостела','Авилес','Марино Луанко','Лангрео','Химнастика Торрелавега','Аренас Гечо','Герника',
+      'Исарра','Утебо','Теруэль','Барбастро'
+    ],
+    pfx: ['Реал','Депортиво','Атлетико','Спортинг','Унион','Клуб'],
+    cities: ['Толедо','Сория','Куэнка','Леон','Паленсия','Самора','Уэльва','Хаэн','Аликанте','Кастельон','Таррагона','Жирона']
+  },
+  seriea: {
+    real: [
+      'Венеция','Эмполи','Монца','Сампдория','Палермо','Специя','Бари','Брешия',
+      'Модена','Катандзаро','Фрозиноне','Салернитана','Чезена','Реджана','Мантова','Зюдтироль',
+      'Каррарезе','Читтаделла','Козенца','Юве Стабия','Асколи','Тернана','Лекко','Феральписало',
+      'Виченца','Падова','Триестина','Перуджа','Пескара','Авеллино','Беневенто','Катания',
+      'Фоджа','Кротоне','СПАЛ','Виртус Энтелла','Алессандрия','Про Верчелли','Новара','Пьяченца',
+      'Ливорно','Сиена','Реджина','Мессина','Таранто','Потенца','Монополи','Казертана',
+      'Аудаче Чериньола','Пичерно','Сорренто','Джульяно','Латина','Туррис','Альтамура','Трапани',
+      'Кавезе','Ареццо','Губбио','Понтедера','Римини','Вис Пезаро','Луккезе','Пьянезе',
+      'Кампобассо','Сестри Леванте','Торрес','Ольбия','Альбинолеффе','Тренто','Леньяго','Перголеттезе',
+      'Ренате','Джана Эрминио','Про Патрия','Про Сесто','Арциньяно','Виртус Верона','Лумеццане','Альконе',
+      'Кальдьеро','Клодьенсе','Карпи','Милан Футуро','Ювентус Некст Ген','Аталанта U23','Равенна','Форли',
+      'Прато','Пистойезе','Гроссето','Сан-Марино','Анкона','Фермана','Реканатезе','Л’Акуила',
+      'Кьети','Самбенедеттезе','Терамо','Ночерина','Искья','Сиракуза','Акрагас','Бриндизи',
+      'Франкавилла','Андрия','Барлетта','Матера'
+    ],
+    pfx: ['Кальчо','Виртус','Атлетико','Про','Унионе','Спортинг'],
+    cities: ['Тревизо','Удине','Парма','Верона','Лукка','Асти','Кунео','Савона','Империя','Ровиго','Беллуно','Кьети']
+  },
+  bundesliga: {
+    real: [
+      'Шальке 04','Герта Берлин','Ганновер 96','Фортуна Дюссельдорф','Кайзерслаутерн','Нюрнберг','Карлсруэ','Падерборн',
+      'Магдебург','Дармштадт 98','Бохум','Хольштайн Киль','Гройтер Фюрт','Эльферсберг','Айнтрахт Брауншвейг','Прёйссен Мюнстер',
+      'Ульм 1846','Ян Регенсбург','Динамо Дрезден','Арминия Билефельд','Мюнхен 1860','Ганза Росток','Веэн Висбаден','Оснабрюк',
+      'Энерги Котбус','Ингольштадт','Зандхаузен','Эрцгебирге Ауэ','Саарбрюккен','Рот-Вайсс Эссен','Вальдхоф Мангейм','Виктория Кёльн',
+      'Унтерхахинг','Ферль','Алеманния Ахен','Дуйсбург','Халлешер','Любек','Цвиккау','Кемницер',
+      'Карл Цейсс Йена','Рот-Вайсс Эрфурт','Локомотив Лейпциг','Бабельсберг','Динамо Берлин','Виктория Берлин','Альтглинике','Грайфсвальд',
+      'Меппен','Ольденбург','Киккерс Эмден','Фёникс Любек','Айнтрахт Нордерштедт','Вайхе Фленсбург','Хафельзе','Дрохтерсен',
+      'Вупперталь','Оберхаузен','Фортуна Кёльн','Бохольт','Рёдингхаузен','Гютерсло','Шпортфройнде Лотте','Дюрен',
+      'Хомбург','Штутгартер Киккерс','Оффенбах','Франкфурт ФСВ','Штайнбах','Хессен Кассель','Баррокштадт Фульда','Астория Вальдорф',
+      'Фрайберг','Балинген','Аален','Ворматия Вормс','Айнтрахт Трир','Шотт Майнц','Вюрцбургер Киккерс','Швайнфурт 05',
+      'Байройт','Иллертиссен','Бургхаузен','Аубштадт','Бухбах','Ашаффенбург','Ансбах','Ханкофен',
+      'Шпайер','Кобленц','Зиген','Липпштадт','Вегберг','Виденбрюк','Ален','Херне',
+      'Ваттеншайд','Бергиш Гладбах','Боннер','Нойштрелиц','Плауэн','Мойзельвиц','Хеми Лейпциг','Айленбург',
+      'Луккенвальде','Оптик Ратенов','Теннис Боруссия','Тасмания Берлин','Альтона 93','Виктория Гамбург'
+    ],
+    pfx: ['Айнтрахт','Фортуна','Боруссия','Виктория','Динамо','Унион'],
+    cities: ['Потсдам','Бонн','Эрфурт','Веймар','Кобленц','Трир','Пассау','Бамберг','Гота','Гёрлиц','Шверин','Целле']
+  },
+  ligue1: {
+    real: [
+      'Сент-Этьен','Реймс','Монпелье','Бастия','Генгам','Лаваль','Амьен','Труа',
+      'Гренобль','По ФК','Родез','Анси','Дюнкерк','Клермон Фут','Кан','Ред Стар',
+      'Аяччо','Мартиг','Бордо','Сошо','Нанси','Дижон','Валансьен','Кевийи Руан',
+      'Конкарно','Орлеан','Ле Ман','Ним','Шатору','Булонь','Версаль','Руан',
+      'Бур-ан-Бресс','Вильфранш','Обань','Париж 13','Шоле','Авранш','Мариньян','Эпиналь',
+      'ГОАЛ ФК','Ньор','Седан','Кретей','Флёри 91','Бобеньи','Бове','Шантийи',
+      'Шамбли','Васкеаль','Феньи Ольнуа','Фюрриани','Кольмар','Агно','Бельфор','Безансон',
+      'Понтарлье','Жюра Сюд','Тоннон Эвиан','Андрезьё','Ле Пюи','Фрежюс','Канн','Грасс',
+      'Йер','Тулон','Истр','Алес','Сет','Безье','Бержерак','Либурн',
+      'Ангулем','Трелиссак','Лез Эрбье','Ла Рош','Сомюр','Блуа','Бурж','Роморантен',
+      'Сен-Приве','Сен-Мало','Гранвиль','Сен-Бриё','Ванн','Динан Леон','Локмине','Шатобриан',
+      'Пуатье','Шательро','Лимож','Монлюсон','Мулен','Макон','Луан Кюизо','Оксер Б',
+      'Кале','Дрё','Эврё','Шербур','Алансон','Фужер','Кемпер','Ланьон',
+      'Байонна','Тарб','Коломье','Мюре','Балань','Борго'
+    ],
+    pfx: ['Олимпик','Атлетик','Стад','Расинг','Спортинг','Юнион'],
+    cities: ['Тур','Пуатье','Кемпер','Авиньон','Арль','Перпиньян','Шамбери','Мюлуз','Шартр','Блуа','Ажен','Альби']
+  },
+  rpl: {
+    real: [
+      'Урал','Торпедо Москва','Сочи','Химки','Арсенал Тула','Енисей','СКА-Хабаровск','Шинник',
+      'Черноморец Нв','Ротор','Нефтехимик','КАМАЗ','Чайка','Тюмень','Уфа','Сокол Саратов',
+      'Алания','Кубань','Волгарь','Волга Ульяновск','Челябинск','Спартак Кострома','Ленинградец','Велес',
+      'Амкар Пермь','Иртыш Омск','Сибирь','Машук-КМВ','Авангард Курск','Текстильщик','Муром','Динамо Брянск',
+      'Металлург Липецк','Салют Белгород','Калуга','Кубань Холдинг','Форте Таганрог','Дружба Майкоп','Легион Махачкала','Спартак Нальчик',
+      'Ангушт','Астрахань','Севастополь','Рубин Ялта','Биолог','Нарт Черкесск','Победа Хасавюрт','Динамо Ставрополь',
+      'Химик Дзержинск','Торпедо Миасс','Динамо Киров','Носта','Уралец-ТС','Оренбург-2','Акрон-2','Крылья Советов-2',
+      'Зенит-2','Спартак-2','Динамо-2','Локомотив-Казанка','Балтика-БФУ','Звезда СПб','Динамо СПб','Луки-Энергия',
+      'Тверь','Торпедо Владимир','Знамя Труда','Сатурн Раменское','Коломна','Квант Обнинск','Рязань','Зенит Пенза',
+      'Строгино','Космос Долгопрудный','Композит','Химки-М','Чертаново','Сахалин','Динамо Владивосток','Иркутск',
+      'Чита','Томь','Металлург Кузбасс','Динамо Барнаул','Темп Барнаул','Распадская','Байкал','Сахалинец',
+      'Амкал','2Drots','БроукБойз','ФК 10','Эгриси','Родина Медиа','Титан','Знамя Ногинск',
+      'Пересвет','Зоркий','Балашиха','Олимп','Долгопрудный','Спартак Тамбов','Тамбов','Мордовия',
+      'Лада Тольятти','Сызрань-2003','Волна Нижегородская','Череповец','Псков','Новгород','Вологда','Кострома'
+    ],
+    pfx: ['Динамо','Торпедо','Спартак','Локомотив','Авангард','Металлург'],
+    cities: ['Орёл','Смоленск','Брянск','Курск','Тверь','Киров','Пермь','Омск','Томск','Чита','Пенза','Псков']
+  },
+  upl: {
+    real: [
+      'Ингулец','Ворскла','Александрия','Рух Львов','Минай','Металлист','Нива Тернополь','Подолье',
+      'Прикарпатье','Агробизнес','Виктория Сумы','СК Полтава','Металлург Запорожье','Диназ','Кремень','ЮКСА',
+      'Мариуполь ФСК','Хуст','Горняк-Спорт','Чернигов','Нива Бузовая','Звягель','Дружба Мировка','Скала 1911',
+      'Чайка Петропавловская','Локомотив Киев','Тростянец','Куликов-Белка','Пробий','Ужгород','Ревера 1908','Самбор-Нива-2',
+      'Колос-2','Полесье-2','Рух-2','Ворскла-2','Александрия-2','Металлист 1925-2','Реал Фарма','Николаев',
+      'Таврия','Днепр Черкассы','Десна','Олимпик Донецк','Волынь','Говерла','Сталь Каменское','Зирка Кропивницкий',
+      'Гелиос','Нефтяник Ахтырка','Сумы','Полтава-2','Авангард Краматорск','Кристалл Херсон','Энергия Новая Каховка','Балканы',
+      'Перемога','Никополь','Таврия Симферополь','ВПК-Агро','Альянс Липовая Долина','Ужгород-2','Мункач','Карпаты Галич',
+      'Эпицентр-2','Буковина-2','Верес-2','Подолье-2','Прикарпатье-2','Агробизнес-2','Нива Винница','Полесье Ставки',
+      'Штурм Иванков','Олимпия Савинцы','Агрон','Николаев Львов','Феникс Подмонастырь','Благо-Юность','Вильхивцы','Атлет Киев',
+      'Титан Одесса','Зирка Киев','Стандарт Новые Санжары','Пенуэл','Колос Полонное','Подоляны','Галичина','Скала Моршин',
+      'Севлюш','Минай-2','Тячев','Довбуш','Факел Липовец','Сокол Михайловка','Авангард Лозовая','Нафтовик Долина',
+      'Проминь','Зоря Белицкое','Темп Шепетовка','Маяк Сарны','ОДЕК Оржев','Изотоп','Вотранс','Ковель',
+      'Луцк','Славута','Бердичев','Коростень','Житомир','Белая Церковь','Бровары','Борисполь'
+    ],
+    pfx: ['Авангард','Нива','Колос','Полесье','Зирка','Олимп'],
+    cities: ['Винница','Сумы','Херсон','Чернигов','Луцк','Ужгород','Ровно','Тернополь','Хмельницкий','Житомир','Нежин','Умань']
+  },
+  primeira: {
+    real: [
+      'Боавишта','Фаренсе','Тондела','АВС','Шавеш','Портимоненсе','Визела','Пасуш де Феррейра',
+      'Лейшойнш','Пенафиел','Фейренсе','Торреэнсе','Мафра','Униан Лейрия','Оливейренсе','Фелгейраш',
+      'Лузитания Лороза','Бенфика Б','Порту Б','Спортинг Б','Академика Коимбра','Белененсеш','Атлетико Лиссабон','Варзин',
+      'Фафе','Трофенсе','Санжоаненсе','Анадия','Ковильян','Калудаш','Алверка Б','Оливейра Хоспитал',
+      'Вилаверденсе','Амора','Витория Сетубал','Ориентал','Синтренсе','Перу Пиньейру','1-е Декабря','Монталегре',
+      'Тирсенсе','Паредеш','Гондомар','Валадареш','Салгейруш','Бейра-Мар','Эшпинью','Флориш',
+      'Ребордоза','Вила Реал','Браганса','Виана','Лимиануш','Камаша','Униан Мадейра','Маритиму Б',
+      'Операриу','Рабу-ди-Пейши','Фонтиньяш','Ангра','Праиенсе','Лузитания Асореш','Элваш','Лузитану Эвора',
+      'Жувентуде Эвора','Моура','Серпа','Ольяненсе','Лолетану','Монкарапашенсе','Имортал','Лагуш',
+      'Силвеш','Куартейренсе','Баррейренсе','Фабрил','Кова-да-Пьедаде','Сейшал','Монтижу','Пинхалново',
+      'Сантарен','Фатима','Томар','Абрантеш','Маринья Гранде','Пениши','Назаре','Обидуш',
+      'Гуарда','Каштелу Бранку','Сертан','Мортагуа','Тондела Б','Агеда','Овар','Эштаррежа',
+      'Ламегу','Регуа','Амаранте','Марку','Пенафиел Б','Повуа','Барселуш','Эшпозенде',
+      'Монсан','Валенса','Аркуш','Понти-да-Барка','Вила Нова','Санту-Тирсу'
+    ],
+    pfx: ['Спортинг','Атлетико','Униан','Витория','Олимпику','Академика'],
+    cities: ['Коимбра','Сетубал','Эвора','Фару','Лейрия','Авейру','Визеу','Гуарда','Браганса','Бежа','Тавира','Томар']
+  },
+  superlig: {
+    real: [
+      'Антальяспор','Кайсериспор','Сивасспор','Бодрум','Хатайспор','Адана Демирспор','Карагюмрюк','Анкарагюджю',
+      'Пендикспор','Истанбулспор','Болуспор','Маниса','Бандырмаспор','Сакарьяспор','Кечиоренгюджю','Умраниеспор',
+      'Эсенлер Эрокспор','Игдыр','Аданаспор','Шанлыурфаспор','Ени Малатьяспор','Бурсаспор','Алтай','Гиресунспор',
+      'Тузласпор','Денизлиспор','Эскишехирспор','Каршияка','Гёзтепе Б','Батман Петролспор','Ванспор','Элязыгспор',
+      'Серик Беледиеспор','Кастамонуспор','Сарыер','Алтынорду','Менемен','Искендерунспор','Аксарайспор','Буджаспор',
+      'Бейоглу Ени Чарши','Анкараспор','Фетхиеспор','Кыркларелиспор','Афьонспор','Инегёльспор','Кепезспор','Караман',
+      'Эрбааспор','Мерсин Идманюрду','Тарсус','Диярбекирспор','Назилли','Гиресун','Сомаспор','Анкара Демирспор',
+      'Арынавуткёй','Бейкоз Анадолу','Беледие Дериндже','Зонгулдак','Ордуспор','Чанкая','Кютахьяспор','Мугласпор',
+      'Балыкесирспор','Ушакспор','Силопи','Мардин 1969','Агры 1970','Мушспор','Бурса Нилюфер','Чорлуспор',
+      'Текирдагспор','Эдирнеспор','Бююкчекмедже','Кючюкчекмедже','Силивриспор','Карталспор','Малтепеспор','Дюзджеспор',
+      'Токат','Амасьяспор','Синопспор','Ризе Пазарспор','Артвин Хопаспор','Себат Генчлик','Трабзон 1461','Гюмюшханеспор',
+      'Байбурт','Эрзинджанспор','Тунджели','Бингёль','Битлис','Хаккари','Ширнак','Сиирт',
+      'Адыяман','Кахраманмараш','Османиеспор','Килис','Нигде','Невшехир','Кыршехир','Йозгат',
+      'Айдынспор','Манисаспор','Акхисарспор','Тургутлуспор','Бергама','Айвалык'
+    ],
+    pfx: ['Беледиеспор','Генчлик','Идманюрду','Демирспор','Анадолу','Бирлик'],
+    cities: ['Измир','Бурса','Адана','Мерсин','Малатья','Эскишехир','Денизли','Орду','Токат','Сивас','Ван','Болу']
+  },
+  eredivisie: {
+    real: [
+      'НАК Бреда','Волендам','Хераклес','Валвейк','Алмере Сити','Витесс','Рода Керкраде','Де Графсхап',
+      'Дордрехт','Эммен','Венло','ФК Эйндховен','Хельмонд Спорт','МВВ Маастрихт','Ден Босх','ТОП Осс',
+      'Йонг Аякс','Йонг ПСВ','Йонг АЗ','Йонг Утрехт','Катвейк','Квик Бойз','Рейнсбургсе Бойз','Спакенбюрг',
+      'Эйсселмервогелс','Харденберг','АФК Амстердам','Конинклейке ХФК','Де Трефферс','Нордвейк','Козаккен Бойз','Схевенинген',
+      'Эксельсиор Масслёйс','Барендрехт','ГВВВ','АДО 20','ХХК','Спарта Нейкерк','ДОВО','УСВ Херкюлес',
+      'Харкемасе Бойз','СтеДоКо','Гемурт','УНА Велдховен','Блаув Гел','Меерсен','Хук','Клутинге',
+      'ОСС 20','Грун Гел','Росмален','Барони','ТОГБ','Квик Гаага','Вестландия','Капелле',
+      'Фейеноорд Ам','Зваллувен','Смитсхук','Поортугал','ХБС Крайенхаут','ВВСБ','Тер Леде','Лиссе',
+      'СЙК Нордвейк','Алфенсе Бойз','АРЦ','Йодан Бойз','Демеерн','Кампонг','Элинквейк','Хёйзен',
+      'Эемдейк','СДВ Барневелд','Беннеком','Апелдорн','Беркюм','Стапхорст','Генёйден','Урк',
+      'Флево Бойз','АКВ Ассен','Беквик','Алсидес','ХСЦ 21','РОХДА Ралте','Квик 20','ДЕТО',
+      'Эксельсиор 31','АВЦ','Ахиллес 29','Юлиана 31','Венрай','Виттенхорст','ЭВВ Эхт','Гроне Стер',
+      'Хелмонд','Нюнен','Бест Ворёйт','Донген','ХАЛСТЕРЕН','ГОЭС','Влиссинген','Мидделбюрг',
+      'Остерхаут','Рейнвогелс','Хилверсюм','Пюрмеренд','Зандам','Харлем'
+    ],
+    pfx: ['Спортклуб','Юнион','Виктория','Олимпия','Ахиллес','Спарта'],
+    cities: ['Харлем','Лейден','Делфт','Гауда','Алкмар','Ассен','Зютфен','Девентер','Амерсфорт','Апелдорн','Бреда','Венло']
+  }
+};
+
+function buildCupClubsForLeague(w, lg, playableIds) {
+  const need = Math.max(0, 128 - playableIds.length);
+  const cfg = LOWER_DIV_CLUBS[lg.id] || { real: [], pfx: ['ФК'], cities: ['Юнайтед'] };
+  const takenNames = new Set(playableIds.map(id => w.clubs[id].name.toLowerCase()));
+  const palette = [
+    ['#1d4ed8','#ffffff'],['#b91c1c','#ffffff'],['#047857','#ffffff'],['#d97706','#000000'],
+    ['#6d28d9','#ffffff'],['#0f766e','#ffffff'],['#be123c','#ffffff'],['#334155','#f8fafc'],
+    ['#15803d','#fde047'],['#1e3a8a','#facc15'],['#7c2d12','#ffffff'],['#0369a1','#ffffff']
+  ];
+  const baseD2 = lg.coef === 2.0 ? 71 : 67;
+  const list = [];
+  let idx = 0;
+
+  for (const rawName of cfg.real) {
+    if (list.length >= need) break;
+    if (takenNames.has(rawName.toLowerCase())) continue;
+    takenNames.add(rawName.toLowerCase());
+    const div = idx < 24 ? 2 : (idx < 64 ? 3 : 4);
+    const ovr = clamp(baseD2 - (div - 2) * 5 + rnd(-2, 2), 55, 74);
+    const id = `cup_${lg.id}_${idx}`;
+    const col = palette[(hashStr(id) + idx) % palette.length];
+    const cleanWord = rawName.replace(/[^А-Яа-яA-Za-z0-9]/g, '');
+    const abbr = cleanWord.slice(0, 3).toUpperCase() || 'КЛБ';
+    const club = { id, leagueId: lg.id, name: rawName, abbr, colors: col, flag: lg.flag, ovr, div, isCupOnly: true };
+    w.cupClubs[id] = club;
+    list.push(id);
+    idx++;
+  }
+
+  let g = 0;
+  while (list.length < need) {
+    const nm = `${cfg.pfx[g % cfg.pfx.length]} ${cfg.cities[(g + idx) % cfg.cities.length]}`;
+    g++;
+    if (takenNames.has(nm.toLowerCase())) continue;
+    takenNames.add(nm.toLowerCase());
+    const id = `cup_${lg.id}_${idx}`;
+    const ovr = clamp(baseD2 - 11 + rnd(-2, 2), 54, 64);
+    const col = palette[(hashStr(id) + idx) % palette.length];
+    const abbr = nm.replace(/[^А-Яа-яA-Za-z]/g, '').slice(0, 3).toUpperCase() || 'РЕГ';
+    w.cupClubs[id] = { id, leagueId: lg.id, name: nm, abbr, colors: col, flag: lg.flag, ovr, div: 4, isCupOnly: true };
+    list.push(id);
+    idx++;
+  }
+  return list;
+}
+
+function getClub(w, clubId) {
+  return w.clubs[clubId] || (w.cupClubs && w.cupClubs[clubId]) || null;
+}
+
+function getMatchXI(w, clubId) {
+  const realC = w.clubs[clubId];
+  if (realC) return realC.squad.slice(0, 11).map(id => w.players[id]).filter(Boolean);
+  const cupC = w.cupClubs && w.cupClubs[clubId];
+  if (!cupC) return [];
+  const pool = NAME_POOLS[cupC.leagueId] || NAME_POOLS.europe;
+  const seed = hashStr(clubId);
+  const slots = ['GK','DEF','DEF','DEF','DEF','MID','MID','MID','FWD','FWD','FWD'];
+  return slots.map((pos, i) => ({
+    id: null,
+    name: pool[0][(seed + i * 7) % pool[0].length] + ' ' + pool[1][(seed + i * 13) % pool[1].length],
+    pos,
+    ovr: cupC.ovr
+  }));
+}
+
 function generateFallbackPlayers(leagueId, clubId, tier, seededStars) {
   const stars = seededStars || [];
   const players = [];
@@ -590,6 +861,7 @@ let uiState = {
   tournLeague: 'epl',
   euroComp: 'ucl',
   euroStage: 'groups',
+  cupStage: 'auto',
   marketLeague: 'all',
   marketPos: 'ALL',
   marketAge: 'all',
@@ -599,8 +871,8 @@ let uiState = {
 };
 
 function createEmptyStats() {
-  // [0:apps, 1:leagueGoals, 2:euroGoals, 3:assists, 4:cleanSheets, 5:saves, 6:ratingSum, 7:ratingCnt]
-  return [0, 0, 0, 0, 0, 0, 0, 0];
+  // [0:apps, 1:leagueGoals, 2:euroGoals, 3:assists, 4:cleanSheets, 5:saves, 6:ratingSum, 7:ratingCnt, 8:cupGoals]
+  return [0, 0, 0, 0, 0, 0, 0, 0, 0];
 }
 
 function autoSortSquad(clubId, playersMap, squadIds, formationKey) {
@@ -684,14 +956,17 @@ function buildInitialWorld(userClubId, managerName) {
     managerName: managerName || 'Главный тренер',
     userClubId,
     clubs,
+    cupClubs: {},
     players,
     nextPid: pid,
     leagues: {},
+    natCups: {},
     euroCups: {},
     superCups: {},
     calendar: [],
     calIdx: 0,
     lastEuroWinners: { ucl: 'realmadrid', uel: 'tottenham', uecl: 'chelsea' },
+    lastCupWinners: {},
     hallOfFame: [],
     pendingAwards: null,
     loadedFiles: loadReport.loaded.map(x => x.id)
@@ -730,7 +1005,7 @@ function createEmptyStandings(clubIds) {
 
 function getClubOvr(w, clubId) {
   const c = w.clubs[clubId];
-  if (!c) return 74;
+  if (!c) return (w.cupClubs && w.cupClubs[clubId]) ? w.cupClubs[clubId].ovr : 70;
   const xi = c.squad.slice(0, 11);
   if (!xi.length) return 74;
   let sum = 0;
@@ -765,15 +1040,17 @@ function initSeasonCompetitions(w, prevTables) {
     }
   }
 
-  // 2. Super Cups (10 national + UEFA)
+  // 2. Super Cups (10 national: League Champion vs Cup Winner/Runner-up + UEFA)
   const nationalSC = {};
   for (const lg of LEAGUES_META) {
     const ord = rankOrder[lg.id];
+    const cupW = w.lastCupWinners && w.lastCupWinners[lg.id];
+    const scAway = (cupW && w.clubs[cupW] && cupW !== ord[0]) ? cupW : ord[1];
     nationalSC[lg.id] = {
       name: `Суперкубок (${lg.country})`,
       flag: lg.flag,
       home: ord[0],
-      away: ord[1],
+      away: scAway,
       played: false, hg: null, ag: null, penH: null, penA: null, winner: null
     };
   }
@@ -785,7 +1062,40 @@ function initSeasonCompetitions(w, prevTables) {
     uefa: { name: 'Суперкубок УЕФА', flag: '🇪🇺', home: uclW, away: uelW, played: false, hg: null, ag: null, penH: null, penA: null, winner: null }
   };
 
-  // 3. Allocate Euro Cup direct & qualification slots (exact 32 per cup, zero overlap)
+  // 2b. National Cups (10 countries: 128 teams, full 7-round knockout starting from 1/64!)
+  w.natCups = {};
+  w.cupClubs = {};
+  for (const lg of LEAGUES_META) {
+    const ord = rankOrder[lg.id];
+    const lowerIds = buildCupClubsForLeague(w, lg, ord);
+    // Seed top-division clubs + strongest D2 clubs into Pot A (64) vs Pot B (64 lower-div clubs)
+    const potA = shuffle([...ord, ...lowerIds.slice(0, 64 - ord.length)]);
+    const potB = shuffle(lowerIds.slice(64 - ord.length, 128 - ord.length));
+    const r64 = [];
+    for (let i = 0; i < 64; i++) {
+      // Lower-division side hosts 60% of the time in 1/64 for authentic cup atmosphere
+      const lowerHosts = Math.random() < 0.6;
+      const h = lowerHosts ? potB[i] : potA[i];
+      const a = lowerHosts ? potA[i] : potB[i];
+      r64.push({ home: h, away: a, played: false, hg: null, ag: null, penH: null, penA: null, winner: null });
+    }
+    w.natCups[lg.id] = {
+      id: lg.id,
+      name: lg.cupName,
+      flag: lg.flag,
+      coef: lg.coef,
+      r64,
+      r32: [],
+      r16: [],
+      r8: [],
+      qf: [],
+      sf: [],
+      final: [],
+      winner: null
+    };
+  }
+
+  // 3. Allocate Euro Cup direct & qualification slots (exact 32 per cup, zero overlap, Cup Winner gets UEL berth!)
   const used = new Set();
   const take = (arr, n) => {
     const out = [];
@@ -807,7 +1117,9 @@ function initSeasonCompetitions(w, prevTables) {
     const ord = rankOrder[lg.id];
     uclDirect.push(...take(ord, lg.ucl));
     uclQual.push(...take(ord, lg.uclQ));
-    uelDirect.push(...take(ord, lg.uel));
+    const cupW = w.lastCupWinners && w.lastCupWinners[lg.id];
+    const uelPool = (cupW && w.clubs[cupW]) ? [cupW, ...ord] : ord;
+    uelDirect.push(...take(uelPool, lg.uel));
     uelQual.push(...take(ord, lg.uelQ));
     ueclDirect.push(...take(ord, lg.uecl));
     ueclQual.push(...take(ord, lg.ueclQ));
@@ -846,13 +1158,22 @@ function initSeasonCompetitions(w, prevTables) {
     uecl: { id:'uecl', name:'Лига Конференций', short:'ЛК', badge:'🥉', color:'#10b981', direct: ueclDirect, qualTies: buildQualTies(ueclQual), groups: null, ko: null, winner: null }
   };
 
-  // 4. Unified Season Calendar (Super Cups -> Quali Leg 1 & 2 -> Interleaved 38 League Rounds + 6 Euro Group Matchdays + Euro 1/8, 1/4, 1/2, Final)
+  // 4. Unified Season Calendar (Super Cups -> Quali -> Interleaved 38 League Rounds + National Cups + Euro Cups)
   const cal = [
     { type:'nat_sc', label:'Суперкубки стран' },
     { type:'uefa_sc', label:'Суперкубок УЕФА' },
     { type:'euro_q', leg:1, label:'Квалификация Еврокубков • 1-й матч' },
     { type:'euro_q', leg:2, label:'Квалификация Еврокубков • Ответный матч' }
   ];
+  const cupInsert = {
+    2:  { type:'nat_cup', stage:'r64', label:'Кубки стран • 1/64 финала' },
+    6:  { type:'nat_cup', stage:'r32', label:'Кубки стран • 1/32 финала' },
+    11: { type:'nat_cup', stage:'r16', label:'Кубки стран • 1/16 финала' },
+    17: { type:'nat_cup', stage:'r8', label:'Кубки стран • 1/8 финала' },
+    23: { type:'nat_cup', stage:'qf', label:'Кубки стран • 1/4 финала' },
+    30: { type:'nat_cup', stage:'sf', label:'Кубки стран • 1/2 финала' },
+    36: { type:'nat_cup', stage:'final', label:'Кубки стран • ФИНАЛЫ' }
+  };
   const euroInsert = {
     4: { type:'euro_g', md:1, label:'Еврокубки • Группы, Тур 1' },
     7: { type:'euro_g', md:2, label:'Еврокубки • Группы, Тур 2' },
@@ -867,10 +1188,28 @@ function initSeasonCompetitions(w, prevTables) {
   };
   for (let r = 1; r <= 38; r++) {
     cal.push({ type:'league', round:r, label:`Чемпионат • Тур ${r}` });
+    if (cupInsert[r]) cal.push(cupInsert[r]);
     if (euroInsert[r]) cal.push(euroInsert[r]);
   }
   w.calendar = cal;
   w.calIdx = 0;
+}
+
+function buildNatCupRound(w, leagueId, stage) {
+  const cup = w.natCups[leagueId];
+  if (!cup) return;
+  const prevMap = { r32:'r64', r16:'r32', r8:'r16', qf:'r8', sf:'qf', final:'sf' };
+  const prevStage = prevMap[stage];
+  if (!prevStage) return;
+  const ws = stage === 'final'
+    ? (cup[prevStage] || []).map(m => m.winner).filter(Boolean)
+    : shuffle((cup[prevStage] || []).map(m => m.winner).filter(Boolean));
+  cup[stage] = [];
+  for (let i = 0; i < ws.length; i += 2) {
+    if (ws[i + 1]) {
+      cup[stage].push({ home: ws[i], away: ws[i + 1], played: false, hg: null, ag: null, penH: null, penA: null, winner: null });
+    }
+  }
 }
 
 function finalizeQualificationAndDrawGroups(w) {
@@ -930,6 +1269,11 @@ function buildEuroKnockoutRound(w, cupId, stage) {
 /* ==================== 6. MATCH SIMULATION & STATS ENGINE ==================== */
 function getTeamRatings(w, clubId) {
   const c = w.clubs[clubId];
+  if (!c) {
+    const cc = w.cupClubs && w.cupClubs[clubId];
+    const r = cc ? cc.ovr : 64;
+    return { atk: r, def: r, mid: r, gk: r };
+  }
   const st = STYLES[c.style] || STYLES.balanced;
   const xi = c.squad.slice(0, 11).map(id => w.players[id]).filter(Boolean);
   let gk = 72, def = 0, dc = 0, mid = 0, mc = 0, fwd = 0, fc = 0;
@@ -1008,6 +1352,7 @@ function simPenalties(w, homeId, awayId) {
 function recordMatchStats(w, homeId, awayId, hg, ag, compType, goalEvents, hSaves, aSaves) {
   const isLeague = compType === 'league';
   const isEuro = (compType === 'euro_g' || compType === 'euro_ko' || compType === 'euro_q');
+  const isCup = compType === 'nat_cup';
 
   const applyTeam = (cid, gf, ga, saves) => {
     const c = w.clubs[cid];
@@ -1046,6 +1391,7 @@ function recordMatchStats(w, homeId, awayId, hg, ag, compType, goalEvents, hSave
     if (sc) {
       if (isLeague) sc.s[1] += 1;
       else if (isEuro) sc.s[2] += 1;
+      else if (isCup) sc.s[8] = (sc.s[8] || 0) + 1;
       sc.s[6] += 0.75; // goal rating boost
     }
     if (ev.assisterId) {
@@ -1075,8 +1421,8 @@ function fastSimMatch(w, match, compType, needWinner = false, aggPrev = null) {
   const ag = poisson(aLambda);
   match.hg = hg; match.ag = ag; match.played = true;
 
-  const hXI = w.clubs[match.home].squad.slice(0, 11).map(id => w.players[id]).filter(Boolean);
-  const aXI = w.clubs[match.away].squad.slice(0, 11).map(id => w.players[id]).filter(Boolean);
+  const hXI = getMatchXI(w, match.home);
+  const aXI = getMatchXI(w, match.away);
   const events = [];
   for (let i = 0; i < hg; i++) {
     const { scorer, assister } = pickScorerAndAssister(hXI);
@@ -1165,6 +1511,17 @@ function getUserMatchForCurrentSlot(w) {
     }
     return null;
   }
+  if (slot.type === 'nat_cup') {
+    const cup = w.natCups && w.natCups[uClub.leagueId];
+    if (!cup) return null;
+    const arr = cup[slot.stage] || [];
+    const m = arr.find(x => !x.played && (x.home === uid || x.away === uid));
+    if (m) {
+      const stNames = { r64:'1/64 финала', r32:'1/32 финала', r16:'1/16 финала', r8:'1/8 финала', qf:'1/4 финала', sf:'1/2 финала', final:'ФИНАЛ' };
+      return { match: m, compType: 'nat_cup', stage: slot.stage, title: `${cup.flag} ${cup.name} • ${stNames[slot.stage]}`, needWinner: true };
+    }
+    return null;
+  }
   if (slot.type === 'euro_g') {
     for (const cid of ['ucl','uel','uecl']) {
       const cup = w.euroCups[cid];
@@ -1240,6 +1597,28 @@ function advanceRestOfCurrentSlot(w) {
           const basePrize = lg.coef === 2.0 ? Math.max(4, 24 - idx) : Math.max(2, 12 - idx * 0.5);
           w.clubs[row.clubId].budget = Math.round((w.clubs[row.clubId].budget + basePrize) * 10) / 10;
         });
+      }
+    }
+  } else if (slot.type === 'nat_cup') {
+    const nextMap = { r64:'r32', r32:'r16', r16:'r8', r8:'qf', qf:'sf', sf:'final', final:null };
+    for (const lg of LEAGUES_META) {
+      const cup = w.natCups[lg.id];
+      if (!cup) continue;
+      for (const m of (cup[slot.stage] || [])) {
+        if (!m.played) fastSimMatch(w, m, 'nat_cup', true);
+      }
+      if (nextMap[slot.stage]) {
+        buildNatCupRound(w, lg.id, nextMap[slot.stage]);
+      } else {
+        const fm = cup.final[0];
+        if (fm && fm.winner) {
+          cup.winner = fm.winner;
+          if (!w.lastCupWinners) w.lastCupWinners = {};
+          // If a lower-division club pulls off a miracle win, record finalist if top-flight for UEL/SC fallback
+          const topWinner = w.clubs[fm.winner] ? fm.winner : (w.clubs[fm.home] ? fm.home : (w.clubs[fm.away] ? fm.away : null));
+          if (topWinner) w.lastCupWinners[lg.id] = topWinner;
+          if (w.clubs[fm.winner]) awardTrophy(w, fm.winner, cup.name, '🏆', lg.coef === 2.0 ? 12 : 6);
+        }
       }
     }
   } else if (slot.type === 'euro_g') {
@@ -1320,6 +1699,10 @@ function getClubTrophyBonus(c) {
       const lg = LEAGUES_META.find(l => l.id === c.leagueId);
       b += (lg && lg.coef === 2.0) ? 11 : 6;
     } else if (t.includes('Суперкубок')) b += 2.5;
+    else if (t.includes('Кубок')) {
+      const lg = LEAGUES_META.find(l => l.id === c.leagueId);
+      b += (lg && lg.coef === 2.0) ? 6 : 3.5;
+    }
   }
   return b;
 }
@@ -1343,8 +1726,9 @@ function computeSeasonAwards(w) {
     const coef = getLeagueCoef(w, p.clubId);
     const avgR = getPlayerAvgRating(p);
     const tBonus = getClubTrophyBonus(c);
-    const sc = avgR * 12 + p.s[1] * coef * 1.15 + p.s[2] * 2.6 + p.s[3] * 1.45 + (p.pos === 'GK' ? p.s[4] * 1.5 : 0) + tBonus + (p.ovr - 75) * 1.3;
-    const totalG = p.s[1] + p.s[2];
+    const cg = p.s[8] || 0;
+    const sc = avgR * 12 + p.s[1] * coef * 1.15 + p.s[2] * 2.6 + cg * 1.5 + p.s[3] * 1.45 + (p.pos === 'GK' ? p.s[4] * 1.5 : 0) + tBonus + (p.ovr - 75) * 1.3;
+    const totalG = p.s[1] + p.s[2] + cg;
     return pack(p, sc, `${totalG} г • ${p.s[3]} асс • рейт ${avgR.toFixed(2)}`);
   }).sort((a, b) => b.score - a.score);
 
@@ -1360,8 +1744,9 @@ function computeSeasonAwards(w) {
     const c = w.clubs[p.clubId];
     const coef = getLeagueCoef(w, p.clubId);
     const avgR = getPlayerAvgRating(p);
-    const sc = avgR * 11 + p.s[1] * coef + p.s[2] * 2.2 + p.s[3] * 1.4 + getClubTrophyBonus(c) * 0.6 + (p.ovr - 70) * 1.2;
-    return pack(p, sc, `${p.age} лет • ${p.s[1]+p.s[2]} г • ${p.s[3]} асс • рейт ${avgR.toFixed(2)}`);
+    const cg = p.s[8] || 0;
+    const sc = avgR * 11 + p.s[1] * coef + p.s[2] * 2.2 + cg * 1.3 + p.s[3] * 1.4 + getClubTrophyBonus(c) * 0.6 + (p.ovr - 70) * 1.2;
+    return pack(p, sc, `${p.age} лет • ${p.s[1]+p.s[2]+cg} г • ${p.s[3]} асс • рейт ${avgR.toFixed(2)}`);
   }).sort((a, b) => b.score - a.score);
 
   // 4. Лучший вратарь года (Трофей Яшина)
@@ -1505,7 +1890,7 @@ let liveTimer = null;
 function openLiveMatch(um) {
   const w = state;
   const m = um.match;
-  const hClub = w.clubs[m.home], aClub = w.clubs[m.away];
+  const hClub = getClub(w, m.home), aClub = getClub(w, m.away);
   const userIsHome = m.home === w.userClubId;
 
   liveMatch = {
@@ -1553,6 +1938,7 @@ function tickLiveMatch() {
   const aChance = clamp(0.0125 + (ar.atk - hr.def - 1.2) * 0.00075, 0.003, 0.038);
   const r = Math.random();
 
+  const hc = getClub(w, m.home), ac = getClub(w, m.away);
   if (r < hChance) {
     lm.hShots++;
     lm.ballX = 93; lm.ballY = 50;
@@ -1560,19 +1946,19 @@ function tickLiveMatch() {
       lm.hOT++;
       if (Math.random() < clamp(0.46 + (hr.atk - ar.gk) * 0.015, 0.25, 0.72)) {
         lm.hg++;
-        const xi = w.clubs[m.home].squad.slice(0, 11).map(id => w.players[id]).filter(Boolean);
+        const xi = getMatchXI(w, m.home);
         const { scorer, assister } = pickScorerAndAssister(xi);
         lm.goalEvents.push({ scorerId: scorer.id, assisterId: assister ? assister.id : null });
-        lm.log.unshift({ min: lm.min, text: `⚽ ГОООЛ! ${scorer.name} (${w.clubs[m.home].abbr})${assister ? ' — пас: ' + assister.name : ''}`, cls: 'goal' });
+        lm.log.unshift({ min: lm.min, text: `⚽ ГОООЛ! ${scorer.name} (${hc.abbr})${assister ? ' — пас: ' + assister.name : ''}`, cls: 'goal' });
         flashGoal(lm.userIsHome ? 'ГОООЛ!' : 'ПРОПУСТИЛИ');
         haptic(lm.userIsHome ? 'success' : 'warning');
       } else {
         lm.aSaves++;
-        const gk = w.players[w.clubs[m.away].squad[0]];
-        lm.log.unshift({ min: lm.min, text: `🧤 Сейв! ${gk ? gk.name : 'Вратарь'} спасает ${w.clubs[m.away].abbr}`, cls: '' });
+        const gk = getMatchXI(w, m.away)[0];
+        lm.log.unshift({ min: lm.min, text: `🧤 Сейв! ${gk ? gk.name : 'Вратарь'} спасает ${ac.abbr}`, cls: '' });
       }
     } else if (Math.random() < 0.35) {
-      lm.log.unshift({ min: lm.min, text: `🔥 Опасный удар мимо ворот от ${w.clubs[m.home].abbr}!`, cls: '' });
+      lm.log.unshift({ min: lm.min, text: `🔥 Опасный удар мимо ворот от ${hc.abbr}!`, cls: '' });
     }
   } else if (r < hChance + aChance) {
     lm.aShots++;
@@ -1581,24 +1967,25 @@ function tickLiveMatch() {
       lm.aOT++;
       if (Math.random() < clamp(0.46 + (ar.atk - hr.gk) * 0.015, 0.25, 0.72)) {
         lm.ag++;
-        const xi = w.clubs[m.away].squad.slice(0, 11).map(id => w.players[id]).filter(Boolean);
+        const xi = getMatchXI(w, m.away);
         const { scorer, assister } = pickScorerAndAssister(xi);
         lm.goalEvents.push({ scorerId: scorer.id, assisterId: assister ? assister.id : null });
-        lm.log.unshift({ min: lm.min, text: `⚽ ГОООЛ! ${scorer.name} (${w.clubs[m.away].abbr})${assister ? ' — пас: ' + assister.name : ''}`, cls: 'goal' });
+        lm.log.unshift({ min: lm.min, text: `⚽ ГОООЛ! ${scorer.name} (${ac.abbr})${assister ? ' — пас: ' + assister.name : ''}`, cls: 'goal' });
         flashGoal(!lm.userIsHome ? 'ГОООЛ!' : 'ПРОПУСТИЛИ');
         haptic(!lm.userIsHome ? 'success' : 'warning');
       } else {
         lm.hSaves++;
-        const gk = w.players[w.clubs[m.home].squad[0]];
-        lm.log.unshift({ min: lm.min, text: `🧤 Сейв! ${gk ? gk.name : 'Вратарь'} выручает ${w.clubs[m.home].abbr}`, cls: '' });
+        const gk = getMatchXI(w, m.home)[0];
+        lm.log.unshift({ min: lm.min, text: `🧤 Сейв! ${gk ? gk.name : 'Вратарь'} выручает ${hc.abbr}`, cls: '' });
       }
     }
   } else if (r > 0.975) {
     const side = Math.random() < 0.5 ? m.home : m.away;
+    const sc = getClub(w, side);
     if (side === m.home) lm.hYC++; else lm.aYC++;
-    const xi = w.clubs[side].squad.slice(1, 11).map(id => w.players[id]).filter(Boolean);
+    const xi = getMatchXI(w, side).slice(1);
     const fp = xi[rnd(0, xi.length - 1)];
-    lm.log.unshift({ min: lm.min, text: `🟨 Жёлтая карточка: ${fp ? fp.name : 'игрок'} (${w.clubs[side].abbr})`, cls: 'card' });
+    lm.log.unshift({ min: lm.min, text: `🟨 Жёлтая карточка: ${fp ? fp.name : 'игрок'} (${sc.abbr})`, cls: 'card' });
   }
 
   if (lm.min >= 90) {
@@ -1635,7 +2022,7 @@ function finishLiveMatch() {
       const pen = simPenalties(w, m.home, m.away);
       m.penH = pen.penH; m.penA = pen.penA; m.winner = pen.winner;
       lm.penResult = pen;
-      lm.log.unshift({ min: 120, text: `🎯 Серия пенальти: ${w.clubs[m.home].abbr} ${pen.penH} — ${pen.penA} ${w.clubs[m.away].abbr}. Победитель: ${w.clubs[pen.winner].name}!`, cls: 'goal' });
+      lm.log.unshift({ min: 120, text: `🎯 Серия пенальти: ${getClub(w, m.home).abbr} ${pen.penH} — ${pen.penA} ${getClub(w, m.away).abbr}. Победитель: ${getClub(w, pen.winner).name}!`, cls: 'goal' });
       haptic(pen.winner === w.userClubId ? 'success' : 'error');
     }
   } else {
@@ -1643,7 +2030,7 @@ function finishLiveMatch() {
     if (uWon) haptic('success');
   }
 
-  lm.log.unshift({ min: 90, text: `🏁 Финальный свисток! Итог: ${w.clubs[m.home].name} ${lm.hg}:${lm.ag} ${w.clubs[m.away].name}`, cls: '' });
+  lm.log.unshift({ min: 90, text: `🏁 Финальный свисток! Итог: ${getClub(w, m.home).name} ${lm.hg}:${lm.ag} ${getClub(w, m.away).name}`, cls: '' });
   renderLiveMatch();
 }
 
@@ -1651,7 +2038,7 @@ function renderLiveMatch() {
   const lm = liveMatch;
   if (!lm) return;
   const w = state;
-  const hClub = w.clubs[lm.match.home], aClub = w.clubs[lm.match.away];
+  const hClub = getClub(w, lm.match.home), aClub = getClub(w, lm.match.away);
   const uClub = w.clubs[w.userClubId];
 
   let penHtml = '';
@@ -1920,12 +2307,13 @@ function openPlayerModal(pid) {
       <div class="sec-t mb8">Статистика сезона ${state.season}/${String(state.season+1).slice(2)}</div>
       <div class="grid4">
         <div class="statbox"><div class="sv">${p.s[0]}</div><div class="sl">Матчи</div></div>
-        <div class="statbox"><div class="sv">${p.s[1] + p.s[2]}</div><div class="sl">Голы</div></div>
+        <div class="statbox"><div class="sv">${p.s[1] + p.s[2] + (p.s[8] || 0)}</div><div class="sl">Голы</div></div>
         <div class="statbox"><div class="sv">${p.s[3]}</div><div class="sl">Ассисты</div></div>
         <div class="statbox"><div class="sv" style="color:var(--gold2);">${avgR}</div><div class="sl">Рейтинг</div></div>
       </div>
-      <div class="grid3 mt8">
+      <div class="grid4 mt8">
         <div class="statbox"><div class="sv">${p.s[1]}</div><div class="sl">Лига (г)</div></div>
+        <div class="statbox"><div class="sv">${p.s[8] || 0}</div><div class="sl">Кубок (г)</div></div>
         <div class="statbox"><div class="sv">${p.s[2]}</div><div class="sl">Евро (г)</div></div>
         <div class="statbox"><div class="sv">${p.pos==='GK'?p.s[4]:Math.round(p.stm)+'%'}</div><div class="sl">${p.pos==='GK'?'Сухие':'Силы'}</div></div>
       </div>
@@ -2004,7 +2392,7 @@ function renderStartScreen() {
     <div style="text-align:center;padding:8px 0 12px;">
       <div style="font-size:30px;">⚽</div>
       <div style="font-size:20px;font-weight:900;">Футбольный Менеджер PRO</div>
-      <div class="small mt8">10 реальных лиг • Еврокубки + Квалификация • Награды года</div>
+      <div class="small mt8">10 лиг • Кубки стран • Еврокубки + Квалификация • Награды года</div>
     </div>
 
     <div class="card">
@@ -2112,16 +2500,18 @@ function renderHomeTab() {
       <button class="btn btn-gold mt12" onclick="window._openPendingAwards()">✨ Открыть Церемонию наград</button>
     </div>`;
   } else if (um) {
-    const h = w.clubs[um.match.home], a = w.clubs[um.match.away];
+    const h = getClub(w, um.match.home), a = getClub(w, um.match.away);
+    const hDiv = h.isCupOnly ? ` • Д${h.div}` : '';
+    const aDiv = a.isCupOnly ? ` • Д${a.div}` : '';
     nextHtml = `<div class="card glow">
       <div class="row mb8">
         <span class="pill blue">${esc(um.title)}</span>
         <span class="tiny">Слот ${w.calIdx + 1}/${w.calendar.length}</span>
       </div>
       <div class="vs-box">
-        <div class="vs-team">${svgShield(h, 46)}<div class="vs-name">${esc(h.name)}</div><span class="pill">OVR ${getClubOvr(w, h.id)}</span></div>
+        <div class="vs-team">${svgShield(h, 46)}<div class="vs-name">${esc(h.name)}</div><span class="pill">OVR ${getClubOvr(w, h.id)}${hDiv}</span></div>
         <div class="vs-mid"><div style="font-size:18px;font-weight:900;color:var(--muted);">VS</div>${um.aggPrev ? `<div class="tiny mt8">1-й: ${um.aggPrev.h}:${um.aggPrev.a}</div>` : ''}</div>
-        <div class="vs-team">${svgShield(a, 46)}<div class="vs-name">${esc(a.name)}</div><span class="pill">OVR ${getClubOvr(w, a.id)}</span></div>
+        <div class="vs-team">${svgShield(a, 46)}<div class="vs-name">${esc(a.name)}</div><span class="pill">OVR ${getClubOvr(w, a.id)}${aDiv}</span></div>
       </div>
       <div class="grid2 mt8">
         <button class="btn btn-primary" onclick="window._playUserMatch()">▶ Играть 2D матч</button>
@@ -2129,12 +2519,19 @@ function renderHomeTab() {
       </div>
     </div>`;
   } else {
+    let skipText = 'У твоего клуба нет матча в этом туре — можно просимулировать остальные игры дня.';
+    if (slot.type === 'nat_cup') {
+      const myCup = w.natCups && w.natCups[c.leagueId];
+      if (myCup) {
+        skipText = `${myCup.flag} ${myCup.name}: твой клуб вылетел из кубка — просимулируй этот раунд.`;
+      }
+    }
     nextHtml = `<div class="card">
       <div class="row mb8">
         <span class="pill">${esc(slot.label)}</span>
         <span class="tiny">Слот ${w.calIdx + 1}/${w.calendar.length}</span>
       </div>
-      <div class="small mb8">У твоего клуба нет матча в этом туре — можно просимулировать остальные игры дня.</div>
+      <div class="small mb8">${esc(skipText)}</div>
       <button class="btn btn-primary" onclick="window._quickSimSlot()">⏩ Симулировать день</button>
     </div>`;
   }
@@ -2145,7 +2542,7 @@ function renderHomeTab() {
 
   // Top scorer of user's club
   const clubPlayers = c.squad.map(id => w.players[id]).filter(Boolean);
-  const topS = clubPlayers.slice().sort((a, b) => (b.s[1]+b.s[2]) - (a.s[1]+a.s[2]))[0];
+  const topS = clubPlayers.slice().sort((a, b) => (b.s[1]+b.s[2]+(b.s[8]||0)) - (a.s[1]+a.s[2]+(a.s[8]||0)))[0];
 
   return `
     ${nextHtml}
@@ -2180,7 +2577,7 @@ function renderHomeTab() {
         ${svgFace(topS, c, 40)}
         <div class="trunc" style="flex:1;">
           <div style="font-weight:800;">${esc(topS.name)}</div>
-          <div class="tiny">${topS.s[1]+topS.s[2]} голов • ${topS.s[3]} ассистов • рейтинг ${getPlayerAvgRating(topS).toFixed(2)}</div>
+          <div class="tiny">${topS.s[1]+topS.s[2]+(topS.s[8]||0)} голов • ${topS.s[3]} ассистов • рейтинг ${getPlayerAvgRating(topS).toFixed(2)}</div>
         </div>
         <span class="ovr-b ${topS.ovr>=84?'ovr-hi':'ovr-gd'}">${topS.ovr}</span>
       </div>
@@ -2290,7 +2687,7 @@ function renderSquadTab() {
             ${svgFace(p, c, 32)}
             <div class="trunc" style="flex:1;">
               <div style="font-weight:700;font-size:13px;">${esc(p.name)} ${awIcons}</div>
-              <div class="tiny">${p.age} лет • ${p.s[1]+p.s[2]} г, ${p.s[3]} асс • рейт ${getPlayerAvgRating(p).toFixed(2)}</div>
+              <div class="tiny">${p.age} лет • ${p.s[1]+p.s[2]+(p.s[8]||0)} г, ${p.s[3]} асс • рейт ${getPlayerAvgRating(p).toFixed(2)}</div>
             </div>
             <span class="ovr-b ${p.ovr>=84?'ovr-hi':'ovr-gd'}">${p.ovr}</span>
           </div>`;
@@ -2376,6 +2773,90 @@ function renderTournTab() {
           <span><span class="zone-bar z-rel"></span>Вылет</span>
         </div>
       </div>
+    `;
+  } else if (sub === 'cup') {
+    const lg = LEAGUES_META.find(l => l.id === uiState.tournLeague) || LEAGUES_META[0];
+    const cup = w.natCups && w.natCups[lg.id];
+    const stageMeta = [
+      ['r64', '1/64'],
+      ['r32', '1/32'],
+      ['r16', '1/16'],
+      ['r8', '1/8'],
+      ['qf', '1/4'],
+      ['sf', '1/2'],
+      ['final', 'Финал']
+    ];
+    let latestStage = 'r64';
+    if (cup) {
+      for (const [sk] of stageMeta) {
+        if (cup[sk] && cup[sk].length > 0) latestStage = sk;
+      }
+    }
+    const activeStage = (uiState.cupStage && uiState.cupStage !== 'auto' && cup && cup[uiState.cupStage]?.length)
+      ? uiState.cupStage : latestStage;
+
+    const winClub = cup && cup.winner ? getClub(w, cup.winner) : null;
+    const winnerBanner = winClub ? `
+      <div class="card gold-card" style="text-align:center;">
+        <div class="tiny" style="text-transform:uppercase;color:var(--gold2);font-weight:800;">Обладатель кубка ${w.season}/${String(w.season+1).slice(2)}</div>
+        <div class="row mt8" style="justify-content:center;gap:10px;">
+          ${svgShield(winClub, 34)}
+          <div style="font-size:17px;font-weight:900;color:#fde68a;">${esc(winClub.name)}</div>
+        </div>
+        <div class="tiny mt8">Путёвка в Суперкубок страны и Лигу Европы (если не в ЛЧ)</div>
+      </div>` : '';
+
+    const rawMatches = (cup && cup[activeStage]) ? cup[activeStage].slice() : [];
+    // Pin user's match first, then top-flight club matches, then lower-division ties
+    rawMatches.sort((a, b) => {
+      const aMe = (a.home === w.userClubId || a.away === w.userClubId) ? 2 : ((w.clubs[a.home] || w.clubs[a.away]) ? 1 : 0);
+      const bMe = (b.home === w.userClubId || b.away === w.userClubId) ? 2 : ((w.clubs[b.home] || w.clubs[b.away]) ? 1 : 0);
+      return bMe - aMe;
+    });
+
+    const stageFull = { r64:'1/64 финала (64 матча)', r32:'1/32 финала (32 матча)', r16:'1/16 финала (16 матчей)', r8:'1/8 финала (8 матчей)', qf:'1/4 финала', sf:'1/2 финала', final:'🏆 ФИНАЛ' };
+    const divBadge = cl => cl && cl.isCupOnly ? `<span class="tiny" style="color:var(--dim);font-weight:700;">Д${cl.div}</span>` : '';
+
+    const matchesHtml = rawMatches.length ? `<div class="card">
+      <div class="row mb8">
+        <div class="sec-t">${cup.flag} ${stageFull[activeStage]}</div>
+        <span class="tiny">128 клубов</span>
+      </div>
+      ${rawMatches.map(m => {
+        const h = getClub(w, m.home), a = getClub(w, m.away);
+        const isMe = m.home === w.userClubId || m.away === w.userClubId;
+        const sc = m.played ? `${m.hg}:${m.ag}${m.penH!=null?` (${m.penH}:${m.penA} п)`:''}` : 'vs';
+        return `<div class="prow ${isMe?'selected':''}" style="margin-bottom:5px;padding:6px 8px;">
+          <div class="row trunc" style="flex:1;justify-content:flex-start;gap:4px;${m.winner===h.id?'color:var(--green);font-weight:800':''}">
+            ${svgShield(h, 18)}<span class="trunc" style="font-size:12px;">${esc(h.name)}</span>${divBadge(h)}
+          </div>
+          <span class="pill ${m.played?'gold':''}" style="font-size:10px;padding:3px 7px;">${sc}</span>
+          <div class="row trunc" style="flex:1;justify-content:flex-end;gap:4px;${m.winner===a.id?'color:var(--green);font-weight:800':''}">
+            ${divBadge(a)}<span class="trunc" style="font-size:12px;">${esc(a.name)}</span>${svgShield(a, 18)}
+          </div>
+        </div>`;
+      }).join('')}
+    </div>` : `<div class="card"><div class="small">Эта стадия ещё не сформирована.</div></div>`;
+
+    body = `
+      <div class="chips">
+        ${LEAGUES_META.map(l => `<button class="chip ${uiState.tournLeague===l.id?'active':''}" onclick="window._setTournLeague('${l.id}')">${l.flag} ${l.name}</button>`).join('')}
+      </div>
+      <div class="card">
+        <div class="row">
+          <div style="font-weight:900;font-size:14px;">${lg.flag} ${esc(lg.cupName)}</div>
+          <span class="pill gold">1/64 → Финал</span>
+        </div>
+        <div class="tiny mt8">128 клубов (Высшая лига + Д2, Д3, Д4). Победитель: трофей, €${lg.coef===2.0?12:6}M, Суперкубок и Лига Европы.</div>
+      </div>
+      ${winnerBanner}
+      <div class="chips">
+        ${stageMeta.map(([sk, sl]) => {
+          const unlocked = cup && cup[sk] && cup[sk].length > 0;
+          return `<button class="chip ${activeStage===sk?'gold-act':''}" ${unlocked?'':'style="opacity:.38" disabled'} onclick="window._setCupStage('${sk}')">${sl}</button>`;
+        }).join('')}
+      </div>
+      ${matchesHtml}
     `;
   } else if (sub === 'euro') {
     const cup = w.euroCups[uiState.euroComp];
@@ -2493,6 +2974,7 @@ function renderTournTab() {
   return `
     <div class="chips">
       <button class="chip ${sub==='league'?'active':''}" onclick="window._setTournSub('league')">📊 Лиги</button>
+      <button class="chip ${sub==='cup'?'gold-act':''}" onclick="window._setTournSub('cup')">🏆 Кубки стран</button>
       <button class="chip ${sub==='euro'?'active':''}" onclick="window._setTournSub('euro')">🇪🇺 Еврокубки</button>
       <button class="chip ${sub==='scorers'?'active':''}" onclick="window._setTournSub('scorers')">👟 Бомбардиры</button>
       <button class="chip ${sub==='sc'?'active':''}" onclick="window._setTournSub('sc')">🏅 Суперкубки</button>
@@ -2502,7 +2984,8 @@ function renderTournTab() {
 }
 
 window._setTournSub = s => { uiState.tournSub = s; renderApp(); };
-window._setTournLeague = l => { uiState.tournLeague = l; renderApp(); };
+window._setTournLeague = l => { uiState.tournLeague = l; uiState.cupStage = 'auto'; renderApp(); };
+window._setCupStage = s => { uiState.cupStage = s; renderApp(); };
 window._setEuroComp = c => { uiState.euroComp = c; renderApp(); };
 window._setEuroStage = s => { uiState.euroStage = s; renderApp(); };
 
@@ -2605,7 +3088,7 @@ function renderClubTab() {
       ${c.trophies.length ? `<div class="plist">${c.trophies.slice().reverse().map(t => `<div class="prow">
         <span style="font-size:20px;">${t.badge}</span>
         <div class="trunc" style="flex:1;"><b>${esc(t.title)}</b><div class="tiny">Сезон ${t.season}/${String(t.season+1).slice(2)}</div></div>
-      </div>`).join('')}</div>` : `<div class="small">Полка пока пуста — выигрывай чемпионат, Суперкубки и Еврокубки!</div>`}
+      </div>`).join('')}</div>` : `<div class="small">Полка пока пуста — выигрывай чемпионат, Кубок страны, Суперкубки и Еврокубки!</div>`}
     </div>`;
   } else if (sub === 'hof') {
     body = `<div class="card">
