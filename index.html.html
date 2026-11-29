@@ -1,0 +1,2644 @@
+<!DOCTYPE html>
+<html lang="ru" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <title>Футбольный Менеджер PRO</title>
+
+  <!-- Telegram Mini App SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: { bg: '#0b1120', card: '#111827', card2: '#1e293b', accent: '#10b981' }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --sat: env(safe-area-inset-top, 0px);
+      --sab: env(safe-area-inset-bottom, 0px);
+    }
+    * { -webkit-tap-highlight-color: transparent; box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      background-color: #050811;
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overscroll-behavior-y: none;
+      overflow-x: hidden;
+    }
+    #app-shell {
+      max-width: 480px;
+      min-height: 100dvh;
+      margin: 0 auto;
+      background-color: #0b1120;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 0 60px rgba(0, 0, 0, 0.8);
+      padding-top: var(--sat);
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    .mini-pitch {
+      background: repeating-linear-gradient(180deg, #0f5132 0px, #0f5132 28px, #135e3b 28px, #135e3b 56px);
+      border: 2px solid rgba(255, 255, 255, 0.22);
+      position: relative;
+      overflow: hidden;
+    }
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .anim-in { animation: fadeSlideUp 0.2s ease-out forwards; }
+    @keyframes goalPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+    }
+    .goal-pulse { animation: goalPulse 0.45s ease-in-out 2; }
+    .nav-safe-bottom { padding-bottom: calc(10px + var(--sab)); }
+    .content-safe-bottom { padding-bottom: calc(86px + var(--sab)); }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Toast Notifications -->
+    <div id="toast-container" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 w-[92%] max-w-[440px] pointer-events-none flex flex-col gap-2"></div>
+
+    <!-- Main Dynamic View -->
+    <main id="main-view" class="flex-1 flex flex-col w-full"></main>
+
+    <!-- Bottom Sticky Tab Bar -->
+    <nav id="bottom-nav" class="hidden fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[480px] bg-[#0b1120]/95 backdrop-blur-md border-t border-slate-800/90 z-40 nav-safe-bottom px-2 pt-2">
+      <div class="grid grid-cols-5 gap-1">
+        <button data-tab="home" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all text-slate-400">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-9.5z"/></svg>
+          <span class="text-[10px] font-semibold">Главная</span>
+        </button>
+        <button data-tab="squad" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all text-slate-400">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a4 4 0 00-3-3.87M9 20H4v-2a4 4 0 013-3.87m10-6.13a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+          <span class="text-[10px] font-semibold">Состав</span>
+        </button>
+        <button data-tab="leagues" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all text-slate-400">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10h18M3 14h18M8 6h13M8 18h13M3 6h1M3 18h1"/></svg>
+          <span class="text-[10px] font-semibold">Лиги</span>
+        </button>
+        <button data-tab="euro" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all text-slate-400">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 2l3.09 6.26L22 9.27l-5 4.87L18.18 22 12 18.56 5.82 22 7 14.14l-5-4.87 6.91-1.01L12 2z"/></svg>
+          <span class="text-[10px] font-semibold">Еврокубки</span>
+        </button>
+        <button data-tab="transfers" class="nav-btn flex flex-col items-center justify-center py-1.5 rounded-xl transition-all text-slate-400">
+          <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4M16 17H4m0 0l4 4m-4-4l4-4"/></svg>
+          <span class="text-[10px] font-semibold">Трансферы</span>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Reusable Modal Overlay -->
+    <div id="modal-overlay" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+      <div id="modal-content" class="w-full max-w-[480px] bg-[#111827] border-t sm:border border-slate-700/80 rounded-t-3xl sm:rounded-3xl max-h-[88dvh] overflow-y-auto p-5 shadow-2xl anim-in"></div>
+    </div>
+  </div>
+
+  <script>
+  (function() {
+    'use strict';
+
+    /* =========================================================================
+     * 1. TELEGRAM MINI APP SDK & HAPTIC FEEDBACK
+     * ========================================================================= */
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+
+    function initTelegram() {
+      try {
+        if (tg) {
+          tg.ready();
+          tg.expand();
+          if (typeof tg.setHeaderColor === 'function') tg.setHeaderColor('#0b1120');
+          if (typeof tg.setBackgroundColor === 'function') tg.setBackgroundColor('#0b1120');
+        }
+      } catch (e) { console.warn('Telegram WebApp init:', e); }
+    }
+
+    function haptic(type = 'impact', style = 'light') {
+      try {
+        if (tg && tg.HapticFeedback) {
+          if (type === 'impact') tg.HapticFeedback.impactOccurred(style);
+          else if (type === 'notification') tg.HapticFeedback.notificationOccurred(style);
+          else if (type === 'selection') tg.HapticFeedback.selectionChanged();
+        }
+      } catch (_) {}
+    }
+
+    /* =========================================================================
+     * 2. TOAST & MODAL UTILITIES
+     * ========================================================================= */
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        success: 'bg-emerald-500/95 text-slate-950 border-emerald-400',
+        error: 'bg-rose-500/95 text-white border-rose-400',
+        warning: 'bg-amber-400/95 text-slate-950 border-amber-300',
+        info: 'bg-slate-800/95 text-slate-100 border-slate-600'
+      };
+      const el = document.createElement('div');
+      el.className = `px-4 py-2.5 rounded-2xl border text-xs font-bold shadow-xl backdrop-blur-md text-center anim-in ${colors[type] || colors.info}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function openModal(html) {
+      const overlay = document.getElementById('modal-overlay');
+      document.getElementById('modal-content').innerHTML = html;
+      overlay.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-overlay').classList.add('hidden');
+    }
+
+    document.getElementById('modal-overlay').addEventListener('click', (e) => {
+      if (e.target.id === 'modal-overlay') closeModal();
+    });
+
+    /* =========================================================================
+     * 3. PROCEDURAL SVG GENERATORS (CRESTS & PLAYER FACES)
+     * ========================================================================= */
+    function hashStr(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    let svgUid = 1;
+
+    function renderCrestSVG(club, size = 44) {
+      if (!club) return '';
+      const id = `c_${club.id}_${svgUid++}`;
+      const p = club.colors[0];
+      const s = club.colors[1];
+      const a = club.colors[2] || '#fbbf24';
+
+      const shapes = {
+        classic: 'M50 6 L88 18 V50 C88 73 70 88 50 95 C30 88 12 73 12 50 V18 Z',
+        modern:  'M14 14 H86 V54 C86 76 68 89 50 95 C32 89 14 76 14 54 Z',
+        circle:  'M50 8 A42 42 0 1 1 49.9 8 Z',
+        diamond: 'M50 6 L92 48 L50 94 L8 48 Z'
+      };
+      const pathD = shapes[club.shape] || shapes.classic;
+
+      let patternSVG = `<rect width="100" height="100" fill="${p}"/>`;
+      if (club.pattern === 'striped') {
+        patternSVG = `<rect width="100" height="100" fill="${p}"/><rect x="20" y="0" width="15" height="100" fill="${s}"/><rect x="50" y="0" width="15" height="100" fill="${s}"/><rect x="80" y="0" width="15" height="100" fill="${s}"/>`;
+      } else if (club.pattern === 'halved') {
+        patternSVG = `<rect width="50" height="100" fill="${p}"/><rect x="50" width="50" height="100" fill="${s}"/>`;
+      } else if (club.pattern === 'sash') {
+        patternSVG = `<rect width="100" height="100" fill="${p}"/><polygon points="-10,85 85,-10 110,15 15,110" fill="${s}"/>`;
+      } else if (club.pattern === 'hoops') {
+        patternSVG = `<rect width="100" height="100" fill="${p}"/><rect y="18" width="100" height="16" fill="${s}"/><rect y="50" width="100" height="16" fill="${s}"/><rect y="82" width="100" height="16" fill="${s}"/>`;
+      } else if (club.pattern === 'chevron') {
+        patternSVG = `<rect width="100" height="100" fill="${p}"/><polygon points="0,30 50,58 100,30 100,48 50,76 0,48" fill="${s}"/>`;
+      }
+
+      const stars = club.tier >= 85 ? '★★★' : club.tier >= 79 ? '★★' : '★';
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" class="shrink-0 drop-shadow-md">
+          <defs>
+            <clipPath id="${id}"><path d="${pathD}"/></clipPath>
+            <linearGradient id="${id}_g" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+              <stop offset="55%" stop-color="#ffffff" stop-opacity="0"/>
+              <stop offset="100%" stop-color="#000000" stop-opacity="0.28"/>
+            </linearGradient>
+          </defs>
+          <g clip-path="url(#${id})">
+            ${patternSVG}
+            <rect width="100" height="100" fill="url(#${id}_g)"/>
+            <rect x="10" y="34" width="80" height="28" rx="6" fill="rgba(11,17,32,0.75)"/>
+          </g>
+          <path d="${pathD}" fill="none" stroke="${a}" stroke-width="5" stroke-linejoin="round"/>
+          <text x="50" y="54" text-anchor="middle" fill="#ffffff" font-family="Inter, sans-serif" font-weight="900" font-size="18" letter-spacing="0.4">${club.abbr}</text>
+          <text x="50" y="26" text-anchor="middle" fill="${a}" font-size="11" font-weight="800">${stars}</text>
+        </svg>
+      `;
+    }
+
+    function renderFaceSVG(playerName, clubPrimary = '#10b981', size = 40) {
+      const h = hashStr(playerName || 'Player');
+      const skins = ['#fde2c8', '#f5cfa8', '#e6b28a', '#c98a5b', '#9e623c', '#6b3e26'];
+      const hairs = ['#1a1a1a', '#2c1d11', '#4a3120', '#7c502c', '#c89d54', '#b84a27', '#3b3b3b'];
+      const bgColors = ['#1e293b', '#172554', '#14532d', '#312e81', '#3b0764', '#1f2937'];
+
+      const skin = skins[h % skins.length];
+      const hair = hairs[(h >> 3) % hairs.length];
+      const bg = bgColors[(h >> 6) % bgColors.length];
+      const hairStyle = (h >> 9) % 6;
+      const hasBeard = ((h >> 12) % 3) === 0;
+      const hasStubble = !hasBeard && ((h >> 14) % 3) === 0;
+      const smile = ((h >> 16) % 2) === 0;
+
+      let hairSVG = '';
+      if (hairStyle === 0) hairSVG = `<path d="M26 42 C26 20 74 20 74 42 C70 30 30 30 26 42 Z" fill="${hair}"/>`;
+      else if (hairStyle === 1) hairSVG = `<path d="M28 38 C28 16 72 16 72 38 L68 28 Q50 22 32 28 Z" fill="${hair}"/>`;
+      else if (hairStyle === 2) hairSVG = `<g fill="${hair}"><circle cx="34" cy="27" r="9"/><circle cx="50" cy="22" r="10"/><circle cx="66" cy="27" r="9"/><circle cx="28" cy="36" r="7"/><circle cx="72" cy="36" r="7"/></g>`;
+      else if (hairStyle === 3) hairSVG = `<path d="M26 44 C24 18 76 16 75 40 C68 28 48 24 30 36 Z" fill="${hair}"/>`;
+      else if (hairStyle === 4) hairSVG = `<path d="M28 40 C28 22 72 22 72 40 C68 33 32 33 28 40 Z" fill="${hair}" opacity="0.82"/>`;
+      else hairSVG = `<circle cx="50" cy="34" r="26" fill="${hair}"/>`;
+
+      const beardSVG = hasBeard
+        ? `<path d="M30 56 C30 74 70 74 70 56 C66 64 58 67 50 67 C42 67 34 64 30 56 Z" fill="${hair}" opacity="0.88"/>`
+        : hasStubble ? `<path d="M32 58 C34 71 66 71 68 58 C63 65 37 65 32 58 Z" fill="${hair}" opacity="0.32"/>` : '';
+
+      const mouthSVG = smile
+        ? `<path d="M43 60 Q50 65 57 60" stroke="#7c2d12" stroke-width="2.2" fill="none" stroke-linecap="round"/>`
+        : `<path d="M44 61 L56 61" stroke="#7c2d12" stroke-width="2.2" fill="none" stroke-linecap="round"/>`;
+
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" class="rounded-full shrink-0 border border-slate-700/80 bg-slate-800">
+          <rect width="100" height="100" fill="${bg}"/>
+          <path d="M14 100 C16 78 32 72 50 72 C68 72 84 78 86 100 Z" fill="${clubPrimary}"/>
+          <path d="M38 73 L50 84 L62 73" fill="none" stroke="#ffffff" stroke-width="3" opacity="0.85"/>
+          <rect x="42" y="64" width="16" height="14" rx="5" fill="${skin}"/>
+          ${hairStyle === 5 ? hairSVG : ''}
+          <circle cx="28" cy="49" r="5" fill="${skin}"/>
+          <circle cx="72" cy="49" r="5" fill="${skin}"/>
+          <rect x="29" y="25" width="42" height="47" rx="20" fill="${skin}"/>
+          ${hairStyle !== 5 ? hairSVG : ''}
+          <path d="M36 43 Q41 40 46 43" stroke="${hair}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <path d="M54 43 Q59 40 64 43" stroke="${hair}" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+          <circle cx="41" cy="48" r="2.6" fill="#0f172a"/>
+          <circle cx="59" cy="48" r="2.6" fill="#0f172a"/>
+          <circle cx="42" cy="47" r="0.8" fill="#ffffff"/>
+          <circle cx="60" cy="47" r="0.8" fill="#ffffff"/>
+          <path d="M50 48 L48 55 L52 55" stroke="rgba(0,0,0,0.22)" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          ${beardSVG}
+          ${mouthSVG}
+        </svg>
+      `;
+    }
+
+    /* =========================================================================
+     * 4. DATABASE: 10 PLAYABLE LEAGUES (182 CLUBS) + 36 REST OF EUROPE CLUBS
+     * ========================================================================= */
+    const LEAGUES_META = [
+      { id: 'eng', name: 'АПЛ',        country: 'Англия',     supercup: 'Суперкубок Англии',      flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', teams: 20, rounds: 38, ucl: 4, uel: 2, uecl: 1 },
+      { id: 'esp', name: 'Ла Лига',    country: 'Испания',    supercup: 'Суперкубок Испании',     flag: '🇪🇸', teams: 20, rounds: 38, ucl: 4, uel: 2, uecl: 1 },
+      { id: 'ita', name: 'Серия А',    country: 'Италия',     supercup: 'Суперкубок Италии',      flag: '🇮🇹', teams: 20, rounds: 38, ucl: 4, uel: 2, uecl: 1 },
+      { id: 'ger', name: 'Бундеслига', country: 'Германия',   supercup: 'Суперкубок Германии',    flag: '🇩🇪', teams: 18, rounds: 34, ucl: 4, uel: 2, uecl: 1 },
+      { id: 'fra', name: 'Лига 1',     country: 'Франция',    supercup: 'Суперкубок Франции',     flag: '🇫🇷', teams: 18, rounds: 34, ucl: 3, uel: 2, uecl: 1 },
+      { id: 'rus', name: 'РПЛ',        country: 'Россия',     supercup: 'Суперкубок России',      flag: '🇷🇺', teams: 16, rounds: 30, ucl: 1, uel: 2, uecl: 2 },
+      { id: 'ukr', name: 'УПЛ',        country: 'Украина',    supercup: 'Суперкубок Украины',     flag: '🇺🇦', teams: 16, rounds: 30, ucl: 1, uel: 2, uecl: 2 },
+      { id: 'por', name: 'Примейра',   country: 'Португалия', supercup: 'Суперкубок Португалии',  flag: '🇵🇹', teams: 18, rounds: 34, ucl: 2, uel: 2, uecl: 2 },
+      { id: 'tur', name: 'Суперлига',  country: 'Турция',     supercup: 'Суперкубок Турции',      flag: '🇹🇷', teams: 18, rounds: 34, ucl: 2, uel: 2, uecl: 2 },
+      { id: 'ned', name: 'Эредивизи',  country: 'Нидерланды', supercup: 'Суперкубок Нидерландов', flag: '🇳🇱', teams: 18, rounds: 34, ucl: 2, uel: 2, uecl: 2 }
+    ];
+
+    const EURO_CUPS_META = {
+      ucl:  { id: 'ucl',  name: 'Лига Чемпионов',    short: 'ЛЧ', icon: '🏆', color: 'text-sky-400',     bg: 'bg-sky-500/15 border-sky-500/40',         prizeWin: 30, prizeMatch: 4.5 },
+      uel:  { id: 'uel',  name: 'Лига Европы',       short: 'ЛЕ', icon: '🟠', color: 'text-orange-400',  bg: 'bg-orange-500/15 border-orange-500/40',   prizeWin: 16, prizeMatch: 2.5 },
+      uecl: { id: 'uecl', name: 'Лига Конференций',  short: 'ЛК', icon: '🟢', color: 'text-emerald-400', bg: 'bg-emerald-500/15 border-emerald-500/40', prizeWin: 10, prizeMatch: 1.5 }
+    };
+
+    // Real stars dictionary keyed by club ID
+    const CLUB_STARS = {
+      // ENG
+      mci: [['Эдерсон','ВР',88,31],['Рубен Диаш','ЗАЩ',88,27],['Йошко Гвардиол','ЗАЩ',85,23],['Родри','ПЗ',91,28],['Кевин Де Брёйне','ПЗ',89,33],['Фил Фоден','ПЗ',88,24],['Эрлинг Холанд','НАП',92,24],['Бернарду Силва','НАП',87,30]],
+      ars: [['Давид Райя','ВР',85,29],['Вильям Салиба','ЗАЩ',88,23],['Габриэл Магальяйнс','ЗАЩ',86,27],['Деклан Райс','ПЗ',87,26],['Мартин Эдегор','ПЗ',89,26],['Букайо Сака','НАП',88,23],['Кай Хаверц','НАП',84,25]],
+      liv: [['Алиссон','ВР',89,32],['Вирджил ван Дейк','ЗАЩ',89,33],['Трент Александер-Арнольд','ЗАЩ',86,26],['Алексис Мак Аллистер','ПЗ',86,26],['Доминик Собослаи','ПЗ',84,24],['Мохамед Салах','НАП',90,32],['Луис Диас','НАП',85,28]],
+      che: [['Роберт Санчес','ВР',81,27],['Рис Джеймс','ЗАЩ',84,25],['Мойсес Кайседо','ПЗ',84,23],['Энцо Фернандес','ПЗ',84,24],['Коул Палмер','ПЗ',87,22],['Николас Джексон','НАП',82,23]],
+      mun: [['Андре Онана','ВР',83,28],['Лисандро Мартинес','ЗАЩ',84,27],['Маттейс де Лигт','ЗАЩ',84,25],['Бруну Фернандеш','ПЗ',87,30],['Кобби Майну','ПЗ',80,19],['Маркус Рэшфорд','НАП',82,27],['Расмус Хёйлунн','НАП',81,22]],
+      tot: [['Гульельмо Викарио','ВР',83,28],['Кристиан Ромеро','ЗАЩ',85,26],['Микки ван де Вен','ЗАЩ',83,23],['Джеймс Мэддисон','ПЗ',85,28],['Сон Хын Мин','НАП',87,32],['Доминик Соланке','НАП',82,27]],
+      new: [['Ник Поуп','ВР',83,32],['Свен Ботман','ЗАЩ',83,25],['Бруно Гимарайнш','ПЗ',86,27],['Сандро Тонали','ПЗ',84,24],['Александер Исак','НАП',86,25],['Энтони Гордон','НАП',83,24]],
+      avl: [['Эмилиано Мартинес','ВР',87,32],['Пау Торрес','ЗАЩ',83,28],['Юри Тилеманс','ПЗ',82,27],['Олли Уоткинс','НАП',85,29],['Леон Бейли','НАП',82,27]],
+      bha: [['Каору Митома','НАП',82,27],['Жоао Педро','НАП',81,23],['Карлос Балеба','ПЗ',79,21]],
+      whu: [['Джаррод Боуэн','НАП',83,28],['Лукас Пакета','ПЗ',83,27],['Мохаммед Кудус','НАП',82,24]],
+      cry: [['Эберечи Эзе','ПЗ',82,26],['Марк Гехи','ЗАЩ',82,24],['Жан-Филипп Матета','НАП',80,27]],
+      eve: [['Джордан Пикфорд','ВР',83,30],['Джарред Брантуэйт','ЗАЩ',80,22]],
+      // ESP
+      rma: [['Тибо Куртуа','ВР',89,32],['Антонио Рюдигер','ЗАЩ',88,31],['Эдер Милитао','ЗАЩ',86,27],['Джуд Беллингем','ПЗ',90,21],['Федерико Вальверде','ПЗ',88,26],['Килиан Мбаппе','НАП',92,26],['Винисиус Жуниор','НАП',91,24],['Родриго','НАП',86,24]],
+      bar: [['Марк-Андре тер Штеген','ВР',88,32],['Рональд Араухо','ЗАЩ',86,25],['Жюль Кунде','ЗАЩ',85,26],['Педри','ПЗ',87,22],['Дани Ольмо','ПЗ',85,26],['Ламин Ямаль','НАП',87,17],['Рафинья','НАП',86,28],['Роберт Левандовски','НАП',88,36]],
+      atm: [['Ян Облак','ВР',88,32],['Хосе Мария Хименес','ЗАЩ',84,30],['Родриго Де Пауль','ПЗ',84,30],['Антуан Гризманн','НАП',88,33],['Хулиан Альварес','НАП',86,25]],
+      ath: [['Унаи Симон','ВР',84,27],['Ойан Сансет','ПЗ',83,24],['Нико Уильямс','НАП',86,22],['Иньяки Уильямс','НАП',82,30]],
+      rso: [['Алекс Ремиро','ВР',83,29],['Мартин Субименди','ПЗ',84,26],['Такефуса Кубо','НАП',83,23],['Микель Оярсабаль','НАП',82,27]],
+      vil: [['Алекс Баэна','ПЗ',83,23],['Дани Парехо','ПЗ',82,35],['Жерар Морено','НАП',83,32]],
+      bet: [['Иско','ПЗ',84,32],['Джовани Ло Чельсо','ПЗ',82,28]],
+      gir: [['Виктор Цыганков','НАП',81,27],['Янхель Эррера','ПЗ',80,27]],
+      val: [['Георгий Мамардашвили','ВР',84,24],['Хосе Гайя','ЗАЩ',81,29]],
+      // ITA
+      int: [['Янн Зоммер','ВР',86,36],['Алессандро Бастони','ЗАЩ',87,25],['Федерико Димарко','ЗАЩ',85,27],['Николо Барелла','ПЗ',88,28],['Хакан Чалханоглу','ПЗ',86,31],['Лаутаро Мартинес','НАП',89,27],['Маркус Тюрам','НАП',85,27]],
+      mil: [['Майк Меньян','ВР',87,29],['Тео Эрнандес','ЗАЩ',86,27],['Тиджани Рейндерс','ПЗ',84,26],['Кристиан Пулишич','ПЗ',85,26],['Рафаэл Леау','НАП',87,25]],
+      juv: [['Глейсон Бремер','ЗАЩ',86,27],['Тён Копмейнерс','ПЗ',84,27],['Кенан Йылдыз','ПЗ',81,19],['Душан Влахович','НАП',85,25]],
+      nap: [['Алекс Мерет','ВР',82,27],['Алессандро Буонджорно','ЗАЩ',83,25],['Станислав Лоботка','ПЗ',83,30],['Скотт Мактоминей','ПЗ',82,28],['Ромелу Лукаку','НАП',84,31]],
+      ata: [['Эдерсон','ПЗ',83,25],['Шарль Де Кетеларе','ПЗ',83,23],['Адемола Лукман','НАП',85,27],['Матео Ретеги','НАП',83,25]],
+      rom: [['Миле Свилар','ВР',81,25],['Лоренцо Пеллегрини','ПЗ',82,28],['Пауло Дибала','НАП',86,31],['Артём Довбик','НАП',83,27]],
+      laz: [['Маттео Гендузи','ПЗ',81,25],['Маттиа Дзакканьи','НАП',82,29]],
+      fio: [['Давид Де Хеа','ВР',83,34],['Мойзе Кин','НАП',81,25]],
+      // GER
+      bay: [['Мануэль Нойер','ВР',86,38],['Альфонсо Дэвис','ЗАЩ',85,24],['Йозуа Киммих','ПЗ',87,30],['Джамал Мусиала','ПЗ',89,22],['Майкл Олисе','НАП',85,23],['Гарри Кейн','НАП',91,31]],
+      lev: [['Лукаш Градецки','ВР',83,35],['Джонатан Та','ЗАЩ',85,29],['Алехандро Гримальдо','ЗАЩ',85,29],['Гранит Джака','ПЗ',86,32],['Флориан Вирц','ПЗ',89,21],['Виктор Бонифейс','НАП',84,24]],
+      bvb: [['Грегор Кобель','ВР',87,27],['Нико Шлоттербек','ЗАЩ',85,25],['Юлиан Брандт','ПЗ',84,28],['Карим Адейеми','НАП',82,23],['Серу Гирасси','НАП',85,28]],
+      rbl: [['Петер Гулачи','ВР',83,34],['Вилли Орбан','ЗАЩ',83,32],['Хави Симонс','ПЗ',85,21],['Лоис Опенда','НАП',85,25],['Беньямин Шешко','НАП',82,21]],
+      stu: [['Александр Нюбель','ВР',82,28],['Ангело Штиллер','ПЗ',81,23],['Дениз Ундав','НАП',82,28]],
+      sge: [['Кевин Трапп','ВР',82,34],['Уго Экитике','НАП',81,22]],
+      // FRA
+      psg: [['Джанлуиджи Доннарумма','ВР',88,26],['Ашраф Хакими','ЗАЩ',86,26],['Маркиньос','ЗАЩ',87,30],['Витинья','ПЗ',86,25],['Усман Дембеле','НАП',87,27],['Брэдли Баркола','НАП',84,22],['Хвича Кварацхелия','НАП',86,24]],
+      mon: [['Денис Закария','ПЗ',82,28],['Александр Головин','ПЗ',83,28],['Брель Эмболо','НАП',81,28]],
+      om:  [['Пьер-Эмиль Хёйбьерг','ПЗ',82,29],['Адриен Рабьо','ПЗ',83,29],['Мейсон Гринвуд','НАП',82,23]],
+      lil: [['Люка Шевалье','ВР',82,23],['Эдон Жегрова','НАП',82,25],['Джонатан Дэвид','НАП',84,25]],
+      lyo: [['Райан Шерки','ПЗ',81,21],['Александр Ляказетт','НАП',82,33],['Жорж Микаутадзе','НАП',80,24]],
+      // RUS
+      zen: [['Евгений Латышонок','ВР',77,26],['Дуглас Сантос','ЗАЩ',81,30],['Вендел','ПЗ',82,27],['Клаудиньо','ПЗ',81,28],['Максим Глушенков','НАП',81,25],['Матео Кассьерра','НАП',79,27]],
+      kra: [['Станислав Агкацев','ВР',77,23],['Эдуард Сперцян','ПЗ',81,24],['Джон Кордоба','НАП',81,31]],
+      spa: [['Александр Максименко','ВР',78,26],['Срджан Бабич','ЗАЩ',79,28],['Эсекьель Барко','ПЗ',81,25],['Манфред Угальде','НАП',80,22]],
+      dyn: [['Андрей Лунёв','ВР',77,33],['Бителло','ПЗ',79,25],['Константин Тюкавин','НАП',80,22]],
+      csk: [['Игорь Акинфеев','ВР',80,38],['Игорь Дивеев','ЗАЩ',79,25],['Иван Обляков','ПЗ',79,26],['Аббосбек Файзуллаев','ПЗ',78,21]],
+      lok: [['Илья Лантратов','ВР',78,29],['Алексей Батраков','ПЗ',79,19],['Дмитрий Баринов','ПЗ',78,28],['Сергей Пиняев','НАП',77,20]],
+      // UKR
+      sha: [['Дмитрий Ризнык','ВР',77,26],['Николай Матвиенко','ЗАЩ',79,28],['Георгий Судаков','ПЗ',81,22],['Артём Бондаренко','ПЗ',77,24]],
+      dkv: [['Георгий Бущан','ВР',78,30],['Николай Шапаренко','ПЗ',79,26],['Владимир Бражко','ПЗ',77,23],['Владислав Ванат','НАП',78,23]],
+      // POR
+      spo: [['Гонсалу Инасиу','ЗАЩ',83,23],['Мортен Юльманн','ПЗ',83,25],['Педру Гонсалвеш','ПЗ',84,26],['Виктор Дьёкереш','НАП',87,26]],
+      ben: [['Анатолий Трубин','ВР',83,23],['Антониу Силва','ЗАЩ',82,21],['Оркун Кёкчю','ПЗ',83,24],['Анхель Ди Мария','НАП',85,37]],
+      pto: [['Диогу Кошта','ВР',86,25],['Алан Варела','ПЗ',82,23],['Саму Агехова','НАП',82,20],['Галено','НАП',82,27]],
+      // TUR
+      gal: [['Фернандо Муслера','ВР',82,38],['Давинсон Санчес','ЗАЩ',82,28],['Лукас Торрейра','ПЗ',83,29],['Виктор Осимхен','НАП',87,26],['Мауро Икарди','НАП',84,32]],
+      fen: [['Доминик Ливакович','ВР',82,30],['Фред','ПЗ',82,31],['Душан Тадич','ПЗ',83,36],['Эдин Джеко','НАП',83,38],['Юссеф Эн-Несири','НАП',82,27]],
+      bes: [['Жедсон Фернандеш','ПЗ',80,26],['Рафа Силва','ПЗ',82,31],['Чиро Иммобиле','НАП',83,35]],
+      // NED
+      psv: [['Вальтер Бенитес','ВР',81,32],['Йоэй Верман','ПЗ',82,26],['Люк де Йонг','НАП',83,34],['Йохан Бакайоко','НАП',81,21]],
+      aja: [['Йоррел Хато','ЗАЩ',80,18],['Джордан Хендерсон','ПЗ',80,34],['Брайан Бробби','НАП',81,23]],
+      fey: [['Давид Ганцко','ЗАЩ',83,27],['Квинтен Тимбер','ПЗ',81,23],['Сантьяго Хименес','НАП',83,23]],
+      // RoE notable stars
+      bru: [['Симон Миньоле','ВР',80,36],['Ханс Ванакен','ПЗ',80,32]],
+      cel: [['Каспер Шмейхель','ВР',80,38],['Каллум Макгрегор','ПЗ',79,31]],
+      oly: [['Аюб Эль-Кааби','НАП',81,31],['Константинос Цолакис','ВР',78,22]],
+      dzg: [['Мартин Батурина','ПЗ',80,22],['Бруно Петкович','НАП',79,30]],
+      sal: [['Оскар Глух','ПЗ',80,20],['Карим Конате','НАП',78,20]]
+    };
+
+    // Compact 182 Playable Clubs: [id, leagueId, name, abbr, colors, shape, pattern, tier, budget]
+    const CLUBS_RAW = [
+      // 1. ENGLAND (20)
+      ['mci','eng','Манчестер Сити','MCI',['#6CABDD','#1C2C5B','#FFFFFF'],'circle','solid',88,180],
+      ['ars','eng','Арсенал','ARS',['#EF0107','#FFFFFF','#D4AF37'],'classic','halved',86,145],
+      ['liv','eng','Ливерпуль','LIV',['#C8102E','#00B2A9','#F6EB61'],'classic','solid',86,135],
+      ['che','eng','Челси','CHE',['#034694','#FFFFFF','#DBA111'],'circle','solid',83,150],
+      ['mun','eng','Манчестер Юнайтед','MUN',['#DA291C','#FBE122','#111111'],'classic','solid',82,130],
+      ['tot','eng','Тоттенхэм','TOT',['#132257','#FFFFFF','#94A3B8'],'modern','halved',82,110],
+      ['new','eng','Ньюкасл','NEW',['#111111','#FFFFFF','#38BDF8'],'classic','striped',81,120],
+      ['avl','eng','Астон Вилла','AVL',['#670E36','#95BFE5','#FEE505'],'modern','halved',81,95],
+      ['bha','eng','Брайтон','BHA',['#0057B8','#FFFFFF','#FACC15'],'circle','striped',79,80],
+      ['whu','eng','Вест Хэм','WHU',['#7A263A','#1BB1E7','#F3D459'],'classic','halved',79,85],
+      ['cry','eng','Кристал Пэлас','CRY',['#1B458F','#C4122E','#FFFFFF'],'classic','striped',78,65],
+      ['bre','eng','Брентфорд','BRE',['#E30613','#FFFFFF','#111111'],'circle','striped',77,60],
+      ['ful','eng','Фулхэм','FUL',['#FFFFFF','#111111','#CC0000'],'modern','halved',77,65],
+      ['bou','eng','Борнмут','BOU',['#DA291C','#111111','#D4AF37'],'classic','striped',77,60],
+      ['nfo','eng','Ноттингем Форест','NFO',['#DD0000','#FFFFFF','#FACC15'],'modern','solid',77,65],
+      ['wol','eng','Вулверхэмптон','WOL',['#FDB913','#111111','#FFFFFF'],'diamond','solid',76,55],
+      ['eve','eng','Эвертон','EVE',['#003399','#FFFFFF','#FACC15'],'classic','solid',76,55],
+      ['lei','eng','Лестер','LEI',['#003090','#FDBE11','#FFFFFF'],'circle','solid',75,50],
+      ['ips','eng','Ипсвич','IPS',['#0044A9','#FFFFFF','#DC2626'],'modern','striped',73,40],
+      ['sou','eng','Саутгемптон','SOU',['#D71920','#FFFFFF','#111111'],'classic','striped',73,40],
+
+      // 2. SPAIN (20)
+      ['rma','esp','Реал Мадрид','RMA',['#FFFFFF','#1D4ED8','#F59E0B'],'circle','sash',89,190],
+      ['bar','esp','Барселона','BAR',['#A50044','#004D98','#EDBB00'],'classic','striped',87,130],
+      ['atm','esp','Атлетико Мадрид','ATM',['#CB3524','#FFFFFF','#272E61'],'classic','striped',85,115],
+      ['ath','esp','Атлетик Бильбао','ATH',['#EE2523','#FFFFFF','#111111'],'classic','striped',81,75],
+      ['rso','esp','Реал Сосьедад','RSO',['#0067B1','#FFFFFF','#FACC15'],'classic','striped',80,70],
+      ['vil','esp','Вильярреал','VIL',['#FFE114','#005187','#FFFFFF'],'modern','solid',80,65],
+      ['bet','esp','Бетис','BET',['#0BB363','#FFFFFF','#F59E0B'],'diamond','striped',79,60],
+      ['gir','esp','Жирона','GIR',['#CD2534','#FFFFFF','#111111'],'circle','striped',79,55],
+      ['sev','esp','Севилья','SEV',['#D40026','#FFFFFF','#FACC15'],'classic','halved',78,55],
+      ['val','esp','Валенсия','VAL',['#FFFFFF','#111111','#F97316'],'classic','halved',77,45],
+      ['cel_e','esp','Сельта','CEL',['#8AC3EE','#FFFFFF','#DC2626'],'modern','solid',76,40],
+      ['osa','esp','Осасуна','OSA',['#D91A21','#0A346F','#FACC15'],'classic','solid',76,38],
+      ['mal_e','esp','Мальорка','MLL',['#E20613','#111111','#FACC15'],'diamond','solid',76,38],
+      ['ray','esp','Райо Вальекано','RAY',['#FFFFFF','#E53027','#111111'],'modern','sash',75,35],
+      ['get','esp','Хетафе','GET',['#005999','#FFFFFF','#FACC15'],'circle','solid',75,35],
+      ['ala','esp','Алавес','ALA',['#00529F','#FFFFFF','#111111'],'classic','striped',74,30],
+      ['esp_c','esp','Эспаньол','ESP',['#007FC8','#FFFFFF','#FACC15'],'circle','striped',74,30],
+      ['lpa','esp','Лас-Пальмас','LPA',['#FFE400','#0066B3','#FFFFFF'],'classic','halved',74,28],
+      ['leg_e','esp','Леганес','LEG',['#0055A4','#FFFFFF','#16A34A'],'modern','striped',73,25],
+      ['vll','esp','Вальядолид','VLL',['#5B2C86','#FFFFFF','#FACC15'],'classic','striped',72,24],
+
+      // 3. ITALY (20)
+      ['int','ita','Интер','INT',['#010E80','#111111','#D4AF37'],'circle','striped',86,125],
+      ['mil','ita','Милан','ACM',['#FB090B','#111111','#FFFFFF'],'classic','striped',84,110],
+      ['juv','ita','Ювентус','JUV',['#111111','#FFFFFF','#F59E0B'],'modern','striped',84,115],
+      ['nap','ita','Наполи','NAP',['#12A0D7','#FFFFFF','#0F172A'],'circle','solid',83,100],
+      ['ata','ita','Аталанта','ATA',['#1E71B8','#111111','#FFFFFF'],'classic','striped',83,90],
+      ['rom','ita','Рома','ROM',['#8E1F2F','#F0BC42','#FFFFFF'],'classic','solid',81,80],
+      ['laz','ita','Лацио','LAZ',['#87D8F7','#FFFFFF','#1E3A8A'],'diamond','solid',80,70],
+      ['fio','ita','Фиорентина','FIO',['#482E92','#FFFFFF','#DC2626'],'diamond','chevron',79,65],
+      ['bol','ita','Болонья','BOL',['#1A2F48','#A21C26','#FFFFFF'],'classic','striped',79,55],
+      ['tor','ita','Торино','TOR',['#8A1E03','#FFFFFF','#FACC15'],'classic','solid',77,45],
+      ['udi','ita','Удинезе','UDI',['#111111','#FFFFFF','#FACC15'],'modern','striped',76,40],
+      ['gen','ita','Дженоа','GEN',['#A41E22','#003875','#FACC15'],'classic','halved',76,38],
+      ['cag','ita','Кальяри','CAG',['#002350','#A21C26','#FFFFFF'],'classic','halved',75,34],
+      ['emp','ita','Эмполи','EMP',['#00579C','#FFFFFF','#38BDF8'],'modern','solid',75,32],
+      ['prm','ita','Парма','PAR',['#FFDE00','#004A99','#FFFFFF'],'classic','sash',75,35],
+      ['com','ita','Комо','COM',['#005CA9','#FFFFFF','#38BDF8'],'circle','solid',75,45],
+      ['ver','ita','Верона','VER',['#00338D','#FFD200','#FFFFFF'],'classic','halved',74,28],
+      ['lec_i','ita','Лечче','LEC',['#FFE000','#D40026','#111111'],'modern','striped',74,26],
+      ['mnz','ita','Монца','MON',['#E30613','#FFFFFF','#111111'],'classic','sash',74,30],
+      ['ven','ita','Венеция','VEN',['#F97316','#16A34A','#111111'],'modern','hoops',73,25],
+
+      // 4. GERMANY (18)
+      ['bay','ger','Бавария','FCB',['#DC052D','#0066B2','#FFFFFF'],'circle','chevron',88,165],
+      ['lev','ger','Байер','B04',['#E32221','#111111','#FACC15'],'modern','sash',85,115],
+      ['bvb','ger','Боруссия Д','BVB',['#FDE100','#111111','#FFFFFF'],'circle','solid',84,110],
+      ['rbl','ger','РБ Лейпциг','RBL',['#DD0741','#FFFFFF','#001F47'],'modern','halved',83,105],
+      ['stu','ger','Штутгарт','VFB',['#FFFFFF','#E32219','#111111'],'classic','hoops',80,75],
+      ['sge','ger','Айнтрахт','SGE',['#E1000F','#111111','#FFFFFF'],'classic','striped',80,70],
+      ['fre','ger','Фрайбург','SCF',['#111111','#E30613','#FFFFFF'],'classic','halved',78,55],
+      ['wob','ger','Вольфсбург','WOB',['#65B32E','#FFFFFF','#14532D'],'circle','solid',78,60],
+      ['bmg','ger','Боруссия М','BMG',['#111111','#FFFFFF','#16A34A'],'diamond','striped',77,50],
+      ['svw','ger','Вердер','SVW',['#1D9053','#FFFFFF','#FACC15'],'diamond','solid',77,45],
+      ['tsg','ger','Хоффенхайм','TSG',['#1961B5','#FFFFFF','#38BDF8'],'modern','solid',77,48],
+      ['m05','ger','Майнц','M05',['#C3141E','#FFFFFF','#FACC15'],'circle','solid',76,42],
+      ['fcu','ger','Унион Берлин','FCU',['#EB1923','#FFFFFF','#FACC15'],'classic','solid',76,42],
+      ['fca','ger','Аугсбург','FCA',['#BA3733','#FFFFFF','#16A34A'],'classic','halved',75,36],
+      ['fch','ger','Хайденхайм','FCH',['#E2001A','#003875','#FFFFFF'],'modern','halved',75,32],
+      ['stp','ger','Санкт-Паули','STP',['#5B3A29','#FFFFFF','#DC2626'],'circle','solid',73,28],
+      ['boc','ger','Бохум','BOC',['#005CA9','#FFFFFF','#1E3A8A'],'classic','solid',73,26],
+      ['kie','ger','Хольштайн Киль','KSV',['#005CA9','#FFFFFF','#DC2626'],'modern','striped',72,24],
+
+      // 5. FRANCE (18)
+      ['psg','fra','ПСЖ','PSG',['#004170','#DA291C','#FFFFFF'],'circle','striped',86,170],
+      ['mon','fra','Монако','MON',['#E30613','#FFFFFF','#D4AF37'],'classic','sash',81,80],
+      ['om','fra','Марсель','OM',['#2FAEE0','#FFFFFF','#F59E0B'],'modern','solid',81,85],
+      ['lil','fra','Лилль','LOS',['#E01E13','#1B2A4A','#FFFFFF'],'diamond','halved',80,70],
+      ['lyo','fra','Лион','OL',['#14387F','#DA291C','#FFFFFF'],'classic','chevron',80,75],
+      ['nic','fra','Ницца','OGC',['#CC0000','#111111','#D4AF37'],'classic','striped',78,55],
+      ['len','fra','Ланс','RCL',['#FACC15','#DC2626','#111111'],'modern','halved',78,55],
+      ['ren','fra','Ренн','REN',['#E30613','#111111','#FFFFFF'],'classic','halved',77,50],
+      ['bre_f','fra','Брест','SB29',['#E30613','#FFFFFF','#111111'],'modern','solid',77,42],
+      ['str','fra','Страсбур','RCS',['#009FE3','#FFFFFF','#1E3A8A'],'circle','solid',76,45],
+      ['rei','fra','Реймс','SDR',['#D71920','#FFFFFF','#FACC15'],'classic','solid',75,38],
+      ['tou','fra','Тулуза','TFC',['#5B2C86','#FFFFFF','#111111'],'classic','striped',75,36],
+      ['nan','fra','Нант','FCN',['#FFE100','#00843D','#FFFFFF'],'classic','solid',74,34],
+      ['aux','fra','Осер','AJA',['#FFFFFF','#0055A4','#FACC15'],'modern','solid',74,30],
+      ['mtp','fra','Монпелье','MHSC',['#F97316','#003875','#FFFFFF'],'circle','halved',74,32],
+      ['ste','fra','Сент-Этьен','ASSE',['#00843D','#FFFFFF','#14532D'],'classic','solid',73,30],
+      ['hav','fra','Гавр','HAC',['#003875','#60A5FA','#FFFFFF'],'modern','halved',72,24],
+      ['ang','fra','Анже','SCO',['#111111','#FFFFFF','#D4AF37'],'classic','striped',72,22],
+
+      // 6. RUSSIA (16)
+      ['zen','rus','Зенит','ЗЕН',['#0099DC','#FFFFFF','#003B71'],'circle','chevron',79,65],
+      ['kra','rus','Краснодар','КРА',['#006B3F','#111111','#D4AF37'],'classic','halved',78,50],
+      ['spa','rus','Спартак','СПА',['#E30613','#FFFFFF','#991B1B'],'diamond','sash',78,55],
+      ['dyn','rus','Динамо Москва','ДИН',['#0054A6','#FFFFFF','#38BDF8'],'classic','solid',77,45],
+      ['csk','rus','ЦСКА','ЦСК',['#E30613','#003DA5','#FACC15'],'classic','striped',77,45],
+      ['lok','rus','Локомотив','ЛОК',['#00843D','#E30613','#FFFFFF'],'modern','halved',76,40],
+      ['ros','rus','Ростов','РОС',['#FACC15','#1D4ED8','#111111'],'modern','halved',74,26],
+      ['rub','rus','Рубин','РУБ',['#7A1830','#00843D','#FFFFFF'],'classic','chevron',74,28],
+      ['kry','rus','Крылья Советов','КРС',['#0099DC','#FFFFFF','#1E3A8A'],'modern','striped',73,22],
+      ['akh','rus','Ахмат','АХМ',['#00843D','#FFFFFF','#111111'],'classic','solid',72,20],
+      ['pnn','rus','Пари НН','ПНН',['#1D4ED8','#38BDF8','#FFFFFF'],'circle','sash',71,18],
+      ['fak','rus','Факел','ФАК',['#0054A6','#FFFFFF','#DC2626'],'classic','solid',71,16],
+      ['ore','rus','Оренбург','ОРЕ',['#1D4ED8','#FFFFFF','#38BDF8'],'modern','solid',71,18],
+      ['khi','rus','Химки','ХИМ',['#DC2626','#111111','#FFFFFF'],'classic','striped',71,18],
+      ['akr','rus','Акрон','АКР',['#DC2626','#111111','#FACC15'],'diamond','solid',71,17],
+      ['dmh','rus','Динамо Махачкала','ДМХ',['#0054A6','#FFFFFF','#38BDF8'],'classic','striped',70,15],
+
+      // 7. UKRAINE (16)
+      ['sha','ukr','Шахтёр','ШАХ',['#F36F21','#111111','#FFFFFF'],'classic','striped',77,50],
+      ['dkv','ukr','Динамо Киев','ДК',['#0057B7','#FFFFFF','#FFD700'],'diamond','sash',76,40],
+      ['pol','ukr','Полесье','ПОЛ',['#006B3F','#FACC15','#FFFFFF'],'modern','solid',73,26],
+      ['kri','ukr','Кривбасс','КРИ',['#C8102E','#FFFFFF','#111111'],'classic','halved',72,22],
+      ['ale','ukr','Александрия','АЛЕ',['#FACC15','#111111','#16A34A'],'circle','halved',72,19],
+      ['ruh','ukr','Рух','РУХ',['#FACC15','#111111','#FFFFFF'],'classic','sash',72,18],
+      ['zar','ukr','Заря','ЗАР',['#111111','#FFFFFF','#DC2626'],'modern','striped',71,18],
+      ['kar','ukr','Карпаты','КАР',['#00843D','#FFFFFF','#14532D'],'classic','striped',71,20],
+      ['lnz','ukr','ЛНЗ','ЛНЗ',['#6D28D9','#FFFFFF','#FACC15'],'modern','solid',70,16],
+      ['vor','ukr','Ворскла','ВОР',['#00843D','#FFFFFF','#16A34A'],'classic','solid',70,15],
+      ['kol','ukr','Колос','КОЛ',['#111111','#FFFFFF','#FACC15'],'circle','halved',70,15],
+      ['ver_u','ukr','Верес','ВЕР',['#DC2626','#111111','#FFFFFF'],'classic','striped',69,14],
+      ['che_u','ukr','Черноморец','ЧЕР',['#111111','#1D4ED8','#FFFFFF'],'classic','striped',69,14],
+      ['obo','ukr','Оболонь','ОБО',['#16A34A','#FFFFFF','#111111'],'modern','solid',68,12],
+      ['lbe','ukr','Левый Берег','ЛБ',['#FACC15','#006B3F','#FFFFFF'],'diamond','solid',68,12],
+      ['ing','ukr','Ингулец','ИНГ',['#FACC15','#DC2626','#111111'],'classic','halved',68,12],
+
+      // 8. PORTUGAL (18)
+      ['spo','por','Спортинг','SCP',['#008057','#FFFFFF','#FACC15'],'classic','hoops',82,85],
+      ['ben','por','Бенфика','SLB',['#E30613','#FFFFFF','#F59E0B'],'classic','solid',82,90],
+      ['pto','por','Порту','FCP',['#00428C','#FFFFFF','#FACC15'],'classic','striped',81,75],
+      ['bra','por','Брага','SCB',['#E30613','#FFFFFF','#D4AF37'],'modern','halved',77,45],
+      ['vit','por','Витория Гимарайнш','VSC',['#111111','#FFFFFF','#94A3B8'],'classic','solid',75,30],
+      ['mor','por','Морейренсе','MOR',['#16A34A','#FFFFFF','#111111'],'classic','hoops',73,20],
+      ['fam','por','Фамаликан','FAM',['#1D4ED8','#FFFFFF','#FACC15'],'modern','sash',73,22],
+      ['scl','por','Санта-Клара','SCL',['#DC2626','#FFFFFF','#F59E0B'],'circle','solid',73,18],
+      ['cpi','por','Каза Пиа','CAS',['#111111','#FFFFFF','#94A3B8'],'classic','solid',72,16],
+      ['gil','por','Жил Висенте','GIL',['#DC2626','#1D4ED8','#FFFFFF'],'modern','halved',72,16],
+      ['rio','por','Риу Аве','RIO',['#16A34A','#FFFFFF','#14532D'],'classic','striped',72,16],
+      ['aro','por','Арока','ARO',['#FACC15','#1D4ED8','#FFFFFF'],'circle','solid',72,15],
+      ['est','por','Эшторил','EST',['#FACC15','#1D4ED8','#FFFFFF'],'modern','halved',72,16],
+      ['etr','por','Эштрела','AMA',['#DC2626','#16A34A','#FFFFFF'],'classic','striped',71,14],
+      ['nac','por','Насьонал','NAC',['#111111','#FFFFFF','#94A3B8'],'classic','striped',71,14],
+      ['boa','por','Боавишта','BOA',['#111111','#FFFFFF','#FACC15'],'diamond','halved',71,14],
+      ['avs','por','АВС','AVS',['#DC2626','#FFFFFF','#111111'],'modern','solid',70,13],
+      ['far','por','Фаренсе','FAR',['#111111','#FFFFFF','#FACC15'],'classic','striped',70,13],
+
+      // 9. TURKEY (18)
+      ['gal','tur','Галатасарай','GAL',['#A90432','#FDB912','#111111'],'classic','halved',82,85],
+      ['fen','tur','Фенербахче','FEN',['#FFED00','#002D72','#FFFFFF'],'classic','striped',81,80],
+      ['bes','tur','Бешикташ','BJK',['#111111','#FFFFFF','#DC2626'],'modern','striped',79,60],
+      ['tra','tur','Трабзонспор','TRA',['#7A0026','#00AEEF','#FFFFFF'],'classic','striped',76,40],
+      ['bas','tur','Башакшехир','IBK',['#F97316','#1E3A8A','#FFFFFF'],'circle','solid',75,35],
+      ['sam','tur','Самсунспор','SAM',['#DC2626','#FFFFFF','#111111'],'classic','sash',74,26],
+      ['eyu','tur','Эюпспор','EYP',['#6D28D9','#FACC15','#FFFFFF'],'diamond','solid',74,24],
+      ['goz','tur','Гёзтепе','GOZ',['#FACC15','#DC2626','#111111'],'modern','halved',74,24],
+      ['kas','tur','Касымпаша','KAS',['#1D4ED8','#FFFFFF','#38BDF8'],'classic','striped',73,20],
+      ['siv','tur','Сивасспор','SIV',['#DC2626','#FFFFFF','#111111'],'classic','striped',73,20],
+      ['kon','tur','Коньяспор','KON',['#16A34A','#FFFFFF','#14532D'],'classic','striped',73,20],
+      ['ala_t','tur','Аланьяспор','ALA',['#F97316','#16A34A','#FFFFFF'],'modern','halved',72,18],
+      ['riz','tur','Ризеспор','RIZ',['#16A34A','#1D4ED8','#FFFFFF'],'classic','striped',72,18],
+      ['gaz','tur','Газиантеп','GFK',['#DC2626','#111111','#FFFFFF'],'modern','striped',72,18],
+      ['ant','tur','Антальяспор','ANT',['#DC2626','#FFFFFF','#111111'],'classic','solid',72,18],
+      ['kay','tur','Кайсериспор','KAY',['#FACC15','#DC2626','#111111'],'classic','striped',72,17],
+      ['bod_t','tur','Бодрумспор','BOD',['#16A34A','#FFFFFF','#FACC15'],'circle','solid',71,15],
+      ['hat','tur','Хатайспор','HAT',['#7A0026','#FFFFFF','#111111'],'modern','solid',71,15],
+
+      // 10. NETHERLANDS (18)
+      ['psv','ned','ПСВ','PSV',['#ED1C24','#FFFFFF','#111111'],'classic','striped',81,75],
+      ['aja','ned','Аякс','AJA',['#D2122E','#FFFFFF','#111111'],'circle','striped',79,70],
+      ['fey','ned','Фейеноорд','FEY',['#EE1C25','#FFFFFF','#111111'],'circle','halved',80,65],
+      ['az','ned','АЗ Алкмар','AZ',['#DB0029','#FFFFFF','#111111'],'modern','solid',77,45],
+      ['twe','ned','Твенте','TWE',['#E30613','#FFFFFF','#FACC15'],'classic','solid',76,35],
+      ['utr','ned','Утрехт','UTR',['#E30613','#FFFFFF','#1E3A8A'],'classic','sash',75,30],
+      ['gae','ned','Гоу Эхед Иглз','GAE',['#DC2626','#FACC15','#FFFFFF'],'modern','striped',74,20],
+      ['nec','ned','НЕК','NEC',['#DC2626','#16A34A','#111111'],'classic','halved',74,20],
+      ['hee','ned','Херенвен','HEE',['#00529F','#FFFFFF','#DC2626'],'classic','striped',73,20],
+      ['gro','ned','Гронинген','GRO',['#16A34A','#FFFFFF','#14532D'],'classic','striped',73,18],
+      ['spr_n','ned','Спарта Роттердам','SPA',['#DC2626','#FFFFFF','#111111'],'classic','striped',73,18],
+      ['for','ned','Фортуна Ситтард','FOR',['#FACC15','#16A34A','#FFFFFF'],'modern','solid',72,16],
+      ['nac_n','ned','НАК Бреда','NAC',['#FACC15','#111111','#FFFFFF'],'classic','sash',72,16],
+      ['wil','ned','Виллем II','WIL',['#DC2626','#1D4ED8','#FFFFFF'],'classic','striped',71,15],
+      ['pec','ned','Зволле','PEC',['#1D4ED8','#FFFFFF','#38BDF8'],'modern','hoops',71,15],
+      ['her','ned','Хераклес','HER',['#111111','#FFFFFF','#94A3B8'],'classic','striped',71,15],
+      ['alm','ned','Алмере Сити','ALM',['#DC2626','#111111','#FFFFFF'],'circle','solid',70,14],
+      ['rkc','ned','Валвейк','RKC',['#FACC15','#1D4ED8','#FFFFFF'],'modern','solid',70,14]
+    ];
+
+    // 36 Rest of Europe Clubs: [id, country, flag, name, abbr, colors, shape, pattern, tier]
+    const REST_OF_EUROPE_RAW = [
+      ['bru','Бельгия','🇧🇪','Брюгге','BRU',['#00529B','#111111','#FFFFFF'],'classic','striped',79],
+      ['and','Бельгия','🇧🇪','Андерлехт','AND',['#562A86','#FFFFFF','#FACC15'],'classic','solid',77],
+      ['usg','Бельгия','🇧🇪','Юнион','USG',['#FACC15','#1D4ED8','#FFFFFF'],'modern','halved',77],
+      ['gnt','Бельгия','🇧🇪','Гент','GNT',['#00529B','#FFFFFF','#38BDF8'],'circle','solid',76],
+      ['cel','Шотландия','🏴󠁧󠁢󠁳󠁣󠁴󠁿','Селтик','CEL',['#018749','#FFFFFF','#FACC15'],'circle','hoops',79],
+      ['ran','Шотландия','🏴󠁧󠁢󠁳󠁣󠁴󠁿','Рейнджерс','RAN',['#1B458F','#FFFFFF','#DC2626'],'circle','solid',78],
+      ['sal','Австрия','🇦🇹','Зальцбург','SAL',['#E30613','#FFFFFF','#1D4ED8'],'modern','sash',78],
+      ['stm','Австрия','🇦🇹','Штурм','STM',['#111111','#FFFFFF','#94A3B8'],'classic','striped',76],
+      ['ybb','Швейцария','🇨🇭','Янг Бойз','YBB',['#FACC15','#111111','#FFFFFF'],'classic','halved',76],
+      ['bsl','Швейцария','🇨🇭','Базель','BSL',['#DC2626','#1D4ED8','#FACC15'],'classic','halved',75],
+      ['oly','Греция','🇬🇷','Олимпиакос','OLY',['#DC2626','#FFFFFF','#FACC15'],'circle','striped',79],
+      ['pao','Греция','🇬🇷','ПАОК','PAO',['#111111','#FFFFFF','#D4AF37'],'classic','striped',77],
+      ['pan','Греция','🇬🇷','Панатинаикос','PAN',['#007A33','#FFFFFF','#FACC15'],'classic','solid',77],
+      ['spr','Чехия','🇨🇿','Спарта Прага','SPR',['#8B0000','#1D4ED8','#FACC15'],'classic','solid',77],
+      ['slv','Чехия','🇨🇿','Славия Прага','SLV',['#DC2626','#FFFFFF','#FACC15'],'classic','halved',78],
+      ['plz','Чехия','🇨🇿','Виктория Пльзень','PLZ',['#DC2626','#1D4ED8','#FFFFFF'],'modern','striped',76],
+      ['cop','Дания','🇩🇰','Копенгаген','FCK',['#FFFFFF','#1D4ED8','#DC2626'],'circle','solid',77],
+      ['mid','Дания','🇩🇰','Мидтьюлланн','FCM',['#111111','#DC2626','#FFFFFF'],'modern','halved',76],
+      ['dzg','Хорватия','🇭🇷','Динамо Загреб','DZG',['#0047AB','#FFFFFF','#DC2626'],'classic','solid',78],
+      ['haj','Хорватия','🇭🇷','Хайдук','HAJ',['#FFFFFF','#1D4ED8','#DC2626'],'circle','solid',75],
+      ['czv','Сербия','🇷🇸','Црвена Звезда','CZV',['#DC2626','#FFFFFF','#1D4ED8'],'classic','striped',77],
+      ['par','Сербия','🇷🇸','Партизан','PAR',['#111111','#FFFFFF','#94A3B8'],'classic','striped',74],
+      ['bod','Норвегия','🇳🇴','Будё-Глимт','BOD',['#FACC15','#111111','#FFFFFF'],'modern','solid',77],
+      ['mol','Норвегия','🇳🇴','Мольде','MOL',['#1D4ED8','#FFFFFF','#38BDF8'],'classic','solid',74],
+      ['leg','Польша','🇵🇱','Легия','LEG',['#00843D','#FFFFFF','#DC2626'],'classic','sash',75],
+      ['jag','Польша','🇵🇱','Ягеллония','JAG',['#FACC15','#DC2626','#111111'],'modern','striped',75],
+      ['mal','Швеция','🇸🇪','Мальмё','MFF',['#60A5FA','#FFFFFF','#1D4ED8'],'classic','solid',75],
+      ['fer','Венгрия','🇭🇺','Ференцварош','FTC',['#00843D','#FFFFFF','#FACC15'],'classic','striped',76],
+      ['fcs','Румыния','🇷🇴','ФКСБ','FCS',['#DC2626','#1D4ED8','#FACC15'],'classic','halved',75],
+      ['qar','Азербайджан','🇦🇿','Карабах','QAR',['#111111','#FFFFFF','#38BDF8'],'modern','solid',76],
+      ['slo','Словакия','🇸🇰','Слован Братислава','SLO',['#38BDF8','#FFFFFF','#1D4ED8'],'classic','solid',74],
+      ['lud','Болгария','🇧🇬','Лудогорец','LUD',['#16A34A','#FFFFFF','#14532D'],'modern','solid',75],
+      ['apo','Кипр','🇨🇾','АПОЭЛ','APO',['#FACC15','#1D4ED8','#FFFFFF'],'classic','halved',74],
+      ['mta','Израиль','🇮🇱','Маккаби Тель-Авив','MTA',['#FACC15','#1D4ED8','#FFFFFF'],'circle','solid',75],
+      ['shr','Ирландия','🇮🇪','Шемрок Роверс','SHR',['#16A34A','#FFFFFF','#14532D'],'classic','hoops',71],
+      ['hjk','Финляндия','🇫🇮','ХИК','HJK',['#1D4ED8','#FFFFFF','#38BDF8'],'classic','striped',71]
+    ];
+
+    const NAME_POOLS = {
+      eng: { f: ['Джек','Гарри','Оливер','Джордж','Чарли','Джеймс','Люк','Том','Сэм','Бен','Кайл','Макс','Лиам'], l: ['Уокер','Браун','Тейлор','Уилсон','Эванс','Томас','Робертс','Джонсон','Дэвис','Кларк','Райт','Хилл','Грин'] },
+      esp: { f: ['Карлос','Хавьер','Пабло','Серхио','Альваро','Маркос','Давид','Икер','Диего','Уго','Марио','Рауль'], l: ['Гарсия','Мартинес','Лопес','Санчес','Перес','Гомес','Руис','Эрнандес','Диас','Морено','Ромеро','Торрес'] },
+      fra: { f: ['Люка','Тео','Уго','Энцо','Матео','Жюль','Лео','Ромен','Клеман','Поль','Антуан','Максим'], l: ['Мартен','Бернар','Дюбуа','Тома','Робер','Ришар','Пети','Дюран','Леруа','Моро','Симон','Лоран'] },
+      ita: { f: ['Марко','Лука','Маттео','Андреа','Давиде','Федерико','Лоренцо','Симоне','Алессио','Риккардо','Никола'], l: ['Росси','Руссо','Феррари','Эспозито','Бьянки','Романо','Коломбо','Риччи','Марино','Греко','Бруно','Конти'] },
+      ger: { f: ['Лукас','Ян','Максимилиан','Филипп','Тим','Никлас','Йонас','Давид','Юлиан','Леон','Флориан','Мориц'], l: ['Мюллер','Шмидт','Шнайдер','Фишер','Вебер','Майер','Вагнер','Беккер','Шульц','Хоффманн','Кох','Бауэр'] },
+      rus: { f: ['Александр','Дмитрий','Артём','Максим','Иван','Кирилл','Даниил','Егор','Никита','Роман','Андрей','Илья'], l: ['Смирнов','Иванов','Кузнецов','Соколов','Попов','Лебедев','Козлов','Новиков','Морозов','Петров','Волков','Васильев'] },
+      ukr: { f: ['Александр','Дмитрий','Владислав','Артём','Андрей','Максим','Назар','Богдан','Тарас','Виталий','Игорь'], l: ['Коваленко','Бондаренко','Ткаченко','Кравченко','Олейник','Шевчук','Полищук','Мельник','Бойко','Савченко','Мороз'] },
+      por: { f: ['Жуан','Диогу','Педру','Тиагу','Гонсалу','Бруну','Андре','Рубен','Мигел','Франсишку','Нуну'], l: ['Силва','Сантуш','Феррейра','Перейра','Оливейра','Кошта','Родригеш','Мартинш','Соуза','Фернандеш','Гомеш'] },
+      tur: { f: ['Эмре','Керем','Юсуф','Мерт','Бурак','Каан','Арда','Огуз','Хакан','Исмаил','Умут','Энес'], l: ['Йылмаз','Кая','Демир','Челик','Шахин','Йылдыз','Айдын','Озтюрк','Арслан','Доган','Кылыч','Кара'] },
+      ned: { f: ['Дан','Сем','Люк','Брам','Йост','Тим','Свен','Ларс','Йорис','Кун','Стейн','Ник'], l: ['де Йонг','Янсен','де Врис','ван ден Берг','Баккер','Виссер','Смит','Мейер','де Бур','Мюлдер','Бос'] },
+      roe: { f: ['Лукас','Ян','Мартин','Стефан','Никола','Матей','Якоб','Милан','Давид','Томаш','Каспер','Иван'], l: ['Ковач','Новак','Петрович','Хансен','Йоханссон','Хорват','Попович','Берг','Крамер','Ларсен','Соколовски'] }
+    };
+
+    /* =========================================================================
+     * 5. FORMATIONS, TACTICS & UNIFIED 50-SLOT SEASON CALENDAR
+     * ========================================================================= */
+    const FORMATIONS = {
+      '4-3-3':   { slots: ['ВР','ЗАЩ','ЗАЩ','ЗАЩ','ЗАЩ','ПЗ','ПЗ','ПЗ','НАП','НАП','НАП'], coords: [[50,88],[16,70],[38,73],[62,73],[84,70],[24,48],[50,52],[76,48],[20,22],[50,16],[80,22]] },
+      '4-4-2':   { slots: ['ВР','ЗАЩ','ЗАЩ','ЗАЩ','ЗАЩ','ПЗ','ПЗ','ПЗ','ПЗ','НАП','НАП'], coords: [[50,88],[16,70],[38,73],[62,73],[84,70],[15,46],[38,50],[62,50],[85,46],[35,20],[65,20]] },
+      '4-2-3-1': { slots: ['ВР','ЗАЩ','ЗАЩ','ЗАЩ','ЗАЩ','ПЗ','ПЗ','ПЗ','ПЗ','ПЗ','НАП'], coords: [[50,88],[16,71],[38,74],[62,74],[84,71],[36,55],[64,55],[18,35],[50,36],[82,35],[50,16]] },
+      '3-5-2':   { slots: ['ВР','ЗАЩ','ЗАЩ','ЗАЩ','ПЗ','ПЗ','ПЗ','ПЗ','ПЗ','НАП','НАП'], coords: [[50,88],[24,72],[50,74],[76,72],[14,48],[33,52],[50,43],[67,52],[86,48],[35,20],[65,20]] }
+    };
+
+    const MENTALITIES = [
+      { id: 'attack',   label: 'Атака',      atk: 1.12, def: 0.90, stam: 1.14 },
+      { id: 'balance',  label: 'Баланс',     atk: 1.00, def: 1.00, stam: 1.00 },
+      { id: 'counter',  label: 'Контратаки', atk: 1.05, def: 1.03, stam: 1.04 },
+      { id: 'pressing', label: 'Прессинг',   atk: 1.09, def: 1.04, stam: 1.24 }
+    ];
+
+    // Build unified 50-slot calendar: 2 Super Cups + 38 League Rounds + 10 Euro Cup slots (6 groups + R16 + QF + SF + Final)
+    function buildSeasonCalendar() {
+      const cal = [
+        { type: 'nat_sc',  label: 'Суперкубки стран' },
+        { type: 'uefa_sc', label: 'Суперкубок УЕФА' }
+      ];
+      const euroAfterRound = {
+        4:  { type: 'euro_grp', round: 1, label: 'Еврокубки • Группа, Тур 1' },
+        7:  { type: 'euro_grp', round: 2, label: 'Еврокубки • Группа, Тур 2' },
+        10: { type: 'euro_grp', round: 3, label: 'Еврокубки • Группа, Тур 3' },
+        13: { type: 'euro_grp', round: 4, label: 'Еврокубки • Группа, Тур 4' },
+        16: { type: 'euro_grp', round: 5, label: 'Еврокубки • Группа, Тур 5' },
+        19: { type: 'euro_grp', round: 6, label: 'Еврокубки • Группа, Тур 6' },
+        24: { type: 'euro_r16', label: 'Еврокубки • 1/8 финала' },
+        29: { type: 'euro_qf',  label: 'Еврокубки • 1/4 финала' },
+        34: { type: 'euro_sf',  label: 'Еврокубки • 1/2 финала' },
+        38: { type: 'euro_final', label: 'Еврокубки • Финалы' }
+      };
+      for (let r = 1; r <= 38; r++) {
+        cal.push({ type: 'league', round: r, label: `Чемпионат • Тур ${r}` });
+        if (euroAfterRound[r]) cal.push(euroAfterRound[r]);
+      }
+      return cal;
+    }
+    const SEASON_CALENDAR = buildSeasonCalendar();
+
+    /* =========================================================================
+     * 6. GAME STATE & PERSISTENCE
+     * ========================================================================= */
+    const SAVE_KEY = 'fm_pro_tma_v3';
+
+    let state = {
+      screen: 'start',
+      tab: 'home',
+      selectedStartLeague: 'eng',
+      userClubId: null,
+      season: 1,
+      calIdx: 0,
+      formation: '4-3-3',
+      mentality: 'balance',
+      clubs: {},
+      players: {},
+      leagues: {},
+      euroCups: {},
+      superCups: {},
+      history: [],
+      tableLeagueId: 'eng',
+      tableSubTab: 'standings',
+      euroTab: 'ucl',
+      euroSubTab: 'groups',
+      transferSubTab: 'buy',
+      transferLeague: 'all',
+      transferPos: 'all',
+      transferPrice: 'all',
+      transferSearch: '',
+      swapSelectedId: null
+    };
+
+    let liveMatch = null;
+    let matchTimer = null;
+
+    function saveGame() {
+      try {
+        if (!state.userClubId) return;
+        const payload = {
+          userClubId: state.userClubId, season: state.season, calIdx: state.calIdx,
+          formation: state.formation, mentality: state.mentality,
+          clubs: state.clubs, players: state.players, leagues: state.leagues,
+          euroCups: state.euroCups, superCups: state.superCups, history: state.history
+        };
+        localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      } catch (e) { console.warn('Save failed:', e); }
+    }
+
+    function loadSavedSummary() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch (e) { return null; }
+    }
+
+    function resetCareerStorage() {
+      try { localStorage.removeItem(SAVE_KEY); } catch (_) {}
+      if (matchTimer) clearInterval(matchTimer);
+      liveMatch = null;
+      state.userClubId = null;
+      state.screen = 'start';
+      closeModal();
+      showToast('Карьера сброшена', 'info');
+      render();
+    }
+
+    /* =========================================================================
+     * 7. WORLD BUILDER (182 PLAYABLE + 36 RoE, 18-MAN SQUADS, 32-TEAM EURO CUPS)
+     * ========================================================================= */
+    function calcValue(ovr, age) {
+      let base = Math.pow(Math.max(1, ovr - 63), 2.15) * 0.11;
+      if (age <= 22) base *= 1.32;
+      else if (age <= 26) base *= 1.12;
+      else if (age >= 33) base *= 0.45;
+      else if (age >= 30) base *= 0.72;
+      return Math.max(0.8, Math.round(base * 10) / 10);
+    }
+
+    function orderSquadForFormation(squadIds, playersMap, formationKey) {
+      const slots = FORMATIONS[formationKey].slots;
+      const available = [...squadIds].sort((a, b) => (playersMap[b]?.ovr || 70) - (playersMap[a]?.ovr || 70));
+      const xi = [];
+      slots.forEach(reqPos => {
+        let idx = available.findIndex(pid => playersMap[pid]?.pos === reqPos);
+        if (idx === -1) idx = 0;
+        if (idx !== -1 && available.length) xi.push(available.splice(idx, 1)[0]);
+      });
+      return [...xi, ...available];
+    }
+
+    function createEmptyStandings(clubIds) {
+      const map = {};
+      clubIds.forEach(cid => { map[cid] = { clubId: cid, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, pts: 0 }; });
+      return map;
+    }
+
+    function generateDoubleRoundRobin(clubIds) {
+      const arr = [...clubIds];
+      const n = arr.length;
+      const firstHalf = [];
+      for (let r = 0; r < n - 1; r++) {
+        const matches = [];
+        for (let i = 0; i < n / 2; i++) {
+          const home = (r % 2 === 0) ? arr[i] : arr[n - 1 - i];
+          const away = (r % 2 === 0) ? arr[n - 1 - i] : arr[i];
+          matches.push({ home, away, played: false, hg: 0, ag: 0 });
+        }
+        firstHalf.push(matches);
+        arr.splice(1, 0, arr.pop());
+      }
+      const secondHalf = firstHalf.map(round => round.map(m => ({ home: m.away, away: m.home, played: false, hg: 0, ag: 0 })));
+      return [...firstHalf, ...secondHalf];
+    }
+
+    function buildClubAndPlayers(id, leagueId, country, flag, name, abbr, colors, shape, pattern, tier, budget, isPlayable, playersMap, pidRef) {
+      const squadIds = [];
+      const counts = { 'ВР': 0, 'ЗАЩ': 0, 'ПЗ': 0, 'НАП': 0 };
+      const stars = CLUB_STARS[id] || [];
+
+      stars.forEach(([pName, pos, ovr, age]) => {
+        const pid = 'p' + (pidRef.val++);
+        playersMap[pid] = {
+          id: pid, name: pName, pos, ovr, age,
+          value: calcValue(ovr, age), stamina: 100,
+          goals: 0, assists: 0, euroGoals: { ucl: 0, uel: 0, uecl: 0 }, clubId: id
+        };
+        squadIds.push(pid);
+        counts[pos]++;
+      });
+
+      // Target 18-man squad: 2 GK, 6 DEF, 6 MID, 4 FWD
+      const target = { 'ВР': 2, 'ЗАЩ': 6, 'ПЗ': 6, 'НАП': 4 };
+      const pool = NAME_POOLS[leagueId] || NAME_POOLS.roe;
+      let seed = hashStr(id + name);
+
+      ['ВР', 'ЗАЩ', 'ПЗ', 'НАП'].forEach(pos => {
+        while (counts[pos] < target[pos]) {
+          seed = (seed * 1664525 + 1013904223) >>> 0;
+          const pName = `${pool.f[seed % pool.f.length]} ${pool.l[(seed >> 5) % pool.l.length]}`;
+          const delta = (seed % 7) - 4;
+          const ovr = Math.max(64, Math.min(86, tier + delta));
+          const age = 19 + ((seed >> 8) % 15);
+          const pid = 'p' + (pidRef.val++);
+          playersMap[pid] = {
+            id: pid, name: pName, pos, ovr, age,
+            value: calcValue(ovr, age), stamina: 100,
+            goals: 0, assists: 0, euroGoals: { ucl: 0, uel: 0, uecl: 0 }, clubId: id
+          };
+          squadIds.push(pid);
+          counts[pos]++;
+        }
+      });
+
+      return {
+        id, leagueId, country, flag, name, abbr, colors, shape, pattern,
+        tier, budget, isPlayable, form: [], trophies: [],
+        squad: orderSquadForFormation(squadIds, playersMap, '4-3-3')
+      };
+    }
+
+    function pickWeightedClubs(pool, count, powerBias = 2.5) {
+      const remaining = [...pool];
+      const chosen = [];
+      for (let i = 0; i < count && remaining.length > 0; i++) {
+        const weights = remaining.map(c => Math.pow(Math.max(1, c.tier - 67), powerBias));
+        const total = weights.reduce((a, b) => a + b, 0);
+        let r = Math.random() * total;
+        let idx = 0;
+        for (let j = 0; j < remaining.length; j++) {
+          r -= weights[j];
+          if (r <= 0) { idx = j; break; }
+        }
+        chosen.push(remaining.splice(idx, 1)[0]);
+      }
+      return { chosen, remaining };
+    }
+
+    function shuffleArr(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    // 32-club European Cup: 8 groups (A-H) of 4 teams + R16, QF, SF, Final
+    function createEuroCupStructure(cupId, participantIds) {
+      const shuffled = shuffleArr(participantIds);
+      const groupNames = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+      const groups = groupNames.map((gName, gIdx) => {
+        const teams = shuffled.slice(gIdx * 4, gIdx * 4 + 4);
+        return {
+          name: gName, teams,
+          schedule: generateDoubleRoundRobin(teams), // 6 rounds
+          standings: createEmptyStandings(teams)
+        };
+      });
+      return { id: cupId, participants: participantIds, groups, r16: [], qf: [], sf: [], final: null, winner: null };
+    }
+
+    function setupSeasonTournaments(clubsMap, prevStandingsByLeague = null, prevEuroWinners = null) {
+      const uclTeams = [], uelTeams = [], ueclTeams = [];
+      const nationalSC = {};
+
+      LEAGUES_META.forEach(lg => {
+        const rankedIds = (prevStandingsByLeague && prevStandingsByLeague[lg.id])
+          ? prevStandingsByLeague[lg.id].map(r => r.clubId)
+          : Object.values(clubsMap).filter(c => c.leagueId === lg.id).sort((a, b) => b.tier - a.tier).map(c => c.id);
+
+        nationalSC[lg.id] = {
+          leagueId: lg.id, name: lg.supercup, flag: lg.flag,
+          home: rankedIds[0], away: rankedIds[1],
+          played: false, hg: 0, ag: 0, penH: null, penA: null, winner: null
+        };
+
+        let idx = 0;
+        for (let i = 0; i < lg.ucl; i++) uclTeams.push(rankedIds[idx++]);
+        for (let i = 0; i < lg.uel; i++) uelTeams.push(rankedIds[idx++]);
+        for (let i = 0; i < lg.uecl; i++) ueclTeams.push(rankedIds[idx++]);
+      });
+
+      // Fill remaining spots to 32 each from 36 Rest of Europe clubs (5 UCL + 12 UEL + 17 UECL = 34 dynamically rotated!)
+      const roePool = Object.values(clubsMap).filter(c => !c.isPlayable);
+      const uclDraw = pickWeightedClubs(roePool, 32 - uclTeams.length, 3.0);
+      uclDraw.chosen.forEach(c => uclTeams.push(c.id));
+
+      const uelDraw = pickWeightedClubs(uclDraw.remaining, 32 - uelTeams.length, 2.0);
+      uelDraw.chosen.forEach(c => uelTeams.push(c.id));
+
+      const ueclDraw = pickWeightedClubs(uelDraw.remaining, 32 - ueclTeams.length, 1.2);
+      ueclDraw.chosen.forEach(c => ueclTeams.push(c.id));
+
+      const euroCups = {
+        ucl:  createEuroCupStructure('ucl', uclTeams),
+        uel:  createEuroCupStructure('uel', uelTeams),
+        uecl: createEuroCupStructure('uecl', ueclTeams)
+      };
+
+      const uefaHome = prevEuroWinners?.ucl || 'rma';
+      let uefaAway = prevEuroWinners?.uel || 'ata';
+      if (uefaAway === uefaHome) uefaAway = 'mci';
+
+      const superCups = {
+        national: nationalSC,
+        uefa: { name: 'Суперкубок УЕФА', flag: '🇪🇺', home: uefaHome, away: uefaAway, played: false, hg: 0, ag: 0, penH: null, penA: null, winner: null }
+      };
+      return { euroCups, superCups };
+    }
+
+    function buildInitialWorld() {
+      const clubs = {}, players = {}, pidRef = { val: 1 };
+
+      CLUBS_RAW.forEach(c => {
+        const [id, leagueId, name, abbr, colors, shape, pattern, tier, budget] = c;
+        const lg = LEAGUES_META.find(l => l.id === leagueId);
+        clubs[id] = buildClubAndPlayers(id, leagueId, lg.country, lg.flag, name, abbr, colors, shape, pattern, tier, budget, true, players, pidRef);
+      });
+
+      REST_OF_EUROPE_RAW.forEach(c => {
+        const [id, country, flag, name, abbr, colors, shape, pattern, tier] = c;
+        clubs[id] = buildClubAndPlayers(id, 'roe', country, flag, name, abbr, colors, shape, pattern, tier, 55, false, players, pidRef);
+      });
+
+      const leagues = {};
+      LEAGUES_META.forEach(lg => {
+        const cids = Object.values(clubs).filter(c => c.leagueId === lg.id).map(c => c.id);
+        leagues[lg.id] = { schedule: generateDoubleRoundRobin(cids), standings: createEmptyStandings(cids) };
+      });
+
+      const { euroCups, superCups } = setupSeasonTournaments(clubs, null, null);
+      return { clubs, players, leagues, euroCups, superCups };
+    }
+
+    /* =========================================================================
+     * 8. STANDINGS, RATINGS & CALENDAR HELPERS
+     * ========================================================================= */
+    function getClubOvr(clubId) {
+      const club = state.clubs[clubId];
+      if (!club) return 75;
+      const xi = club.squad.slice(0, 11);
+      if (!xi.length) return 75;
+      return Math.round(xi.reduce((acc, pid) => acc + (state.players[pid]?.ovr || 70), 0) / xi.length);
+    }
+
+    function sortStandingsMap(standingsMap) {
+      return Object.values(standingsMap).sort((a, b) => {
+        if (b.pts !== a.pts) return b.pts - a.pts;
+        const gdA = a.gf - a.ga, gdB = b.gf - b.ga;
+        if (gdB !== gdA) return gdB - gdA;
+        if (b.gf !== a.gf) return b.gf - a.gf;
+        return state.clubs[a.clubId].name.localeCompare(state.clubs[b.clubId].name, 'ru');
+      });
+    }
+
+    function getSortedLeagueStandings(leagueId) {
+      return sortStandingsMap(state.leagues[leagueId].standings);
+    }
+
+    function getClubLeaguePos(clubId) {
+      const club = state.clubs[clubId];
+      if (!club || !club.isPlayable) return '-';
+      return getSortedLeagueStandings(club.leagueId).findIndex(r => r.clubId === clubId) + 1;
+    }
+
+    function getUserMatchForCurrentSlot() {
+      if (state.calIdx >= SEASON_CALENDAR.length) return null;
+      const slot = SEASON_CALENDAR[state.calIdx];
+      const uid = state.userClubId;
+      const userClub = state.clubs[uid];
+
+      if (slot.type === 'nat_sc') {
+        const sc = state.superCups.national[userClub.leagueId];
+        if (sc && (sc.home === uid || sc.away === uid)) {
+          return { match: sc, compType: 'nat_sc', compName: `${sc.flag} ${sc.name}`, badgeCls: 'bg-amber-500/20 text-amber-300 border-amber-500/40', isKnockout: true, cupId: null };
+        }
+        return null;
+      }
+
+      if (slot.type === 'uefa_sc') {
+        const sc = state.superCups.uefa;
+        if (sc && (sc.home === uid || sc.away === uid)) {
+          return { match: sc, compType: 'uefa_sc', compName: '🇪🇺 Суперкубок УЕФА', badgeCls: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40', isKnockout: true, cupId: null };
+        }
+        return null;
+      }
+
+      if (slot.type === 'league') {
+        const lg = LEAGUES_META.find(l => l.id === userClub.leagueId);
+        if (slot.round > lg.rounds) return null; // League already finished (30 or 34 rounds)
+        const matches = state.leagues[userClub.leagueId].schedule[slot.round - 1];
+        const m = matches && matches.find(x => x.home === uid || x.away === uid);
+        if (m) {
+          return { match: m, compType: 'league', compName: `${lg.flag} ${lg.name} • Тур ${slot.round}/${lg.rounds}`, badgeCls: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/35', isKnockout: false, cupId: null };
+        }
+        return null;
+      }
+
+      if (slot.type === 'euro_grp') {
+        for (const cupId of ['ucl', 'uel', 'uecl']) {
+          const cup = state.euroCups[cupId], meta = EURO_CUPS_META[cupId];
+          for (let gIdx = 0; gIdx < cup.groups.length; gIdx++) {
+            const g = cup.groups[gIdx];
+            const m = g.schedule[slot.round - 1].find(x => x.home === uid || x.away === uid);
+            if (m) {
+              return { match: m, compType: 'euro_grp', compName: `${meta.icon} ${meta.short} • Группа ${g.name}, Тур ${slot.round}`, badgeCls: `${meta.bg} ${meta.color}`, isKnockout: false, cupId, groupIdx: gIdx };
+            }
+          }
+        }
+        return null;
+      }
+
+      if (['euro_r16', 'euro_qf', 'euro_sf', 'euro_final'].includes(slot.type)) {
+        const stageMap = { euro_r16: '1/8 финала', euro_qf: '1/4 финала', euro_sf: '1/2 финала', euro_final: 'Финал' };
+        for (const cupId of ['ucl', 'uel', 'uecl']) {
+          const cup = state.euroCups[cupId], meta = EURO_CUPS_META[cupId];
+          const list = slot.type === 'euro_r16' ? cup.r16 : slot.type === 'euro_qf' ? cup.qf : slot.type === 'euro_sf' ? cup.sf : (cup.final ? [cup.final] : []);
+          const m = list.find(x => x && (x.home === uid || x.away === uid));
+          if (m) {
+            return { match: m, compType: slot.type, compName: `${meta.icon} ${meta.name} • ${stageMap[slot.type]}`, badgeCls: `${meta.bg} ${meta.color}`, isKnockout: true, cupId };
+          }
+        }
+        return null;
+      }
+
+      return null;
+    }
+
+    /* =========================================================================
+     * 9. MATCH SIMULATION ENGINE
+     * ========================================================================= */
+    function getTeamRatings(clubId, mentalityId = 'balance') {
+      const club = state.clubs[clubId];
+      const xi = club.squad.slice(0, 11).map(pid => state.players[pid]).filter(Boolean);
+      const ment = MENTALITIES.find(m => m.id === mentalityId) || MENTALITIES[1];
+      let atkSum = 0, atkCnt = 0, defSum = 0, defCnt = 0, midSum = 0, midCnt = 0;
+      xi.forEach(p => {
+        const eff = p.ovr * (0.72 + 0.28 * (p.stamina / 100));
+        if (p.pos === 'НАП') { atkSum += eff; atkCnt++; }
+        else if (p.pos === 'ПЗ') { midSum += eff; midCnt++; }
+        else { defSum += eff; defCnt++; }
+      });
+      const atk = (atkCnt ? atkSum / atkCnt : 74) * ment.atk;
+      const mid = (midCnt ? midSum / midCnt : 74);
+      const def = (defCnt ? defSum / defCnt : 74) * ment.def;
+      return { atk, mid, def, ovr: (atk + mid + def) / 3 };
+    }
+
+    function pickWeightedPlayer(clubId, preferPositions) {
+      const xi = state.clubs[clubId].squad.slice(0, 11).map(pid => state.players[pid]).filter(Boolean);
+      let pool = xi.filter(p => preferPositions.includes(p.pos));
+      if (!pool.length) pool = xi;
+      const total = pool.reduce((s, p) => s + Math.max(1, p.ovr - 55), 0);
+      let r = Math.random() * total;
+      for (const p of pool) { r -= Math.max(1, p.ovr - 55); if (r <= 0) return p; }
+      return pool[0];
+    }
+
+    function simulatePenaltyShootout(homeId, awayId) {
+      let penH = 0, penA = 0;
+      const logH = [], logA = [];
+      const hOvr = getClubOvr(homeId), aOvr = getClubOvr(awayId);
+      const probH = Math.max(0.66, Math.min(0.84, 0.75 + (hOvr - aOvr) * 0.004));
+      const probA = Math.max(0.66, Math.min(0.84, 0.75 + (aOvr - hOvr) * 0.004));
+      for (let i = 0; i < 5; i++) {
+        const sH = Math.random() < probH; if (sH) penH++; logH.push(sH ? '⚽' : '❌');
+        const sA = Math.random() < probA; if (sA) penA++; logA.push(sA ? '⚽' : '❌');
+      }
+      let safety = 0;
+      while (penH === penA && safety < 15) {
+        safety++;
+        const sH = Math.random() < probH, sA = Math.random() < probA;
+        if (sH) penH++; if (sA) penA++;
+        logH.push(sH ? '⚽' : '❌'); logA.push(sA ? '⚽' : '❌');
+      }
+      if (penH === penA) { penH++; logH.push('⚽'); }
+      return { penH, penA, logH, logA, winner: penH > penA ? homeId : awayId };
+    }
+
+    function updateStandingsForMatch(standingsMap, matchObj, updateForm = false) {
+      const h = standingsMap[matchObj.home], a = standingsMap[matchObj.away];
+      h.p++; a.p++;
+      h.gf += matchObj.hg; h.ga += matchObj.ag;
+      a.gf += matchObj.ag; a.ga += matchObj.hg;
+      if (matchObj.hg > matchObj.ag) {
+        h.w++; h.pts += 3; a.l++;
+        if (updateForm) { state.clubs[matchObj.home].form.unshift('В'); state.clubs[matchObj.away].form.unshift('П'); }
+      } else if (matchObj.hg < matchObj.ag) {
+        a.w++; a.pts += 3; h.l++;
+        if (updateForm) { state.clubs[matchObj.home].form.unshift('П'); state.clubs[matchObj.away].form.unshift('В'); }
+      } else {
+        h.d++; h.pts += 1; a.d++; a.pts += 1;
+        if (updateForm) { state.clubs[matchObj.home].form.unshift('Н'); state.clubs[matchObj.away].form.unshift('Н'); }
+      }
+      if (updateForm) {
+        state.clubs[matchObj.home].form = state.clubs[matchObj.home].form.slice(0, 5);
+        state.clubs[matchObj.away].form = state.clubs[matchObj.away].form.slice(0, 5);
+      }
+      matchObj.played = true;
+    }
+
+    function simulateAIMatch(matchObj, isKnockout = false, goalTarget = 'league', cupId = null) {
+      const hRat = getTeamRatings(matchObj.home, 'balance');
+      const aRat = getTeamRatings(matchObj.away, 'balance');
+      const hExp = Math.max(0.25, 1.32 + (hRat.atk - aRat.def) * 0.045);
+      const aExp = Math.max(0.20, 1.08 + (aRat.atk - hRat.def) * 0.045);
+      const poisson = (lam) => { let L = Math.exp(-lam), k = 0, p = 1; do { k++; p *= Math.random(); } while (p > L && k < 7); return k - 1; };
+
+      matchObj.hg = poisson(hExp);
+      matchObj.ag = poisson(aExp);
+
+      const creditGoal = (teamId) => {
+        const scorer = pickWeightedPlayer(teamId, ['НАП', 'НАП', 'ПЗ']);
+        if (!scorer) return;
+        if (goalTarget === 'league') scorer.goals++;
+        else if (goalTarget === 'euro' && cupId) scorer.euroGoals[cupId] = (scorer.euroGoals[cupId] || 0) + 1;
+        if (Math.random() < 0.72) {
+          const assister = pickWeightedPlayer(teamId, ['ПЗ', 'НАП', 'ЗАЩ']);
+          if (assister && assister.id !== scorer.id && goalTarget === 'league') assister.assists++;
+        }
+      };
+      for (let i = 0; i < matchObj.hg; i++) creditGoal(matchObj.home);
+      for (let i = 0; i < matchObj.ag; i++) creditGoal(matchObj.away);
+
+      matchObj.played = true;
+      if (isKnockout) {
+        if (matchObj.hg > matchObj.ag) matchObj.winner = matchObj.home;
+        else if (matchObj.ag > matchObj.hg) matchObj.winner = matchObj.away;
+        else {
+          const pen = simulatePenaltyShootout(matchObj.home, matchObj.away);
+          matchObj.penH = pen.penH; matchObj.penA = pen.penA; matchObj.winner = pen.winner;
+        }
+      }
+    }
+
+    function awardTrophy(clubId, title, icon) {
+      const club = state.clubs[clubId];
+      if (club) club.trophies.push({ season: state.season, title, icon });
+    }
+
+    function checkEuroBracketProgression(slotType) {
+      ['ucl', 'uel', 'uecl'].forEach(cupId => {
+        const cup = state.euroCups[cupId];
+        if (slotType === 'euro_grp') {
+          const r6Done = cup.groups.every(g => g.schedule[5].every(m => m.played));
+          if (r6Done && cup.r16.length === 0) {
+            const top = cup.groups.map(g => sortStandingsMap(g.standings).slice(0, 2).map(r => r.clubId));
+            // 8 R16 matches: A1-B2, B1-A2, C1-D2, D1-C2, E1-F2, F1-E2, G1-H2, H1-G2
+            const pairs = [[0,1],[1,0],[2,3],[3,2],[4,5],[5,4],[6,7],[7,6]];
+            cup.r16 = pairs.map(([g1, g2]) => ({
+              home: top[g1][0], away: top[g2][1], played: false, hg: 0, ag: 0, penH: null, penA: null, winner: null
+            }));
+          }
+        } else if (slotType === 'euro_r16') {
+          if (cup.r16.length === 8 && cup.r16.every(m => m.played) && cup.qf.length === 0) {
+            cup.qf = [
+              { home: cup.r16[0].winner, away: cup.r16[2].winner, played: false, hg: 0, ag: 0, penH: null, penA: null, winner: null },
+              { home: cup.r16[1].winner, away: cup.r16[3].winner, played: false, hg: 0, ag: 0, penH: null, penA: null, winner: null },
+              { home: cup.r16[4].winner, away: cup.r16[6].winner, played: false, hg: 0, ag: 0, penH: null, penA: null, winner: null },
+              { home: cup.r16[5].winner, away: cup.r16[7].winner, played: false, hg: 0, ag: 0, penH: null, penA: null, winner: null }
+            ];
+          }
+        } else if (slotType === 'euro_qf') {
+          if (cup.qf.length === 4 && cup.qf.every(m => m.played) && cup.sf.length === 0) {
+            cup.sf = [
+              { home: cup.qf[0].winner, away: cup.qf[2].winner, played: false, hg: 0, ag: 0, penH: null, penA: null, winner: null },
+              { home: cup.qf[1].winner, away: cup.qf[3].winner, played: false, hg: 0, ag: 0, penH: null, penA: null, winner: null }
+            ];
+          }
+        } else if (slotType === 'euro_sf') {
+          if (cup.sf.length === 2 && cup.sf.every(m => m.played) && !cup.final) {
+            cup.final = { home: cup.sf[0].winner, away: cup.sf[1].winner, played: false, hg: 0, ag: 0, penH: null, penA: null, winner: null };
+          }
+        } else if (slotType === 'euro_final') {
+          if (cup.final && cup.final.played && !cup.winner) {
+            cup.winner = cup.final.winner;
+            const meta = EURO_CUPS_META[cupId];
+            awardTrophy(cup.winner, meta.name, meta.icon);
+          }
+        }
+      });
+    }
+
+    function completeCurrentCalendarSlot(userResult = null) {
+      const slot = SEASON_CALENDAR[state.calIdx];
+      if (!slot) return 0;
+      const uid = state.userClubId;
+      const userClub = state.clubs[uid];
+      let prize = 0;
+
+      if (slot.type === 'nat_sc') {
+        LEAGUES_META.forEach(lg => {
+          const sc = state.superCups.national[lg.id];
+          if (userResult && (sc.home === uid || sc.away === uid)) {
+            sc.hg = userResult.hg; sc.ag = userResult.ag; sc.penH = userResult.penH; sc.penA = userResult.penA;
+            sc.winner = userResult.winner; sc.played = true;
+            prize = sc.winner === uid ? 6.0 : 2.0;
+            awardTrophy(sc.winner, sc.name, '🏅');
+          } else {
+            simulateAIMatch(sc, true, 'supercup');
+            awardTrophy(sc.winner, sc.name, '🏅');
+          }
+        });
+      } else if (slot.type === 'uefa_sc') {
+        const sc = state.superCups.uefa;
+        if (userResult && (sc.home === uid || sc.away === uid)) {
+          sc.hg = userResult.hg; sc.ag = userResult.ag; sc.penH = userResult.penH; sc.penA = userResult.penA;
+          sc.winner = userResult.winner; sc.played = true;
+          prize = sc.winner === uid ? 10.0 : 4.0;
+          awardTrophy(sc.winner, 'Суперкубок УЕФА', '🇪🇺');
+        } else {
+          simulateAIMatch(sc, true, 'supercup');
+          awardTrophy(sc.winner, 'Суперкубок УЕФА', '🇪🇺');
+        }
+      } else if (slot.type === 'league') {
+        const rIdx = slot.round - 1;
+        LEAGUES_META.forEach(lg => {
+          if (slot.round > lg.rounds) return;
+          const matches = state.leagues[lg.id].schedule[rIdx];
+          matches.forEach(m => {
+            if (userResult && lg.id === userClub.leagueId && (m.home === uid || m.away === uid)) {
+              m.hg = userResult.hg; m.ag = userResult.ag;
+              updateStandingsForMatch(state.leagues[lg.id].standings, m, true);
+              const myG = m.home === uid ? m.hg : m.ag, opG = m.home === uid ? m.ag : m.hg;
+              prize = myG > opG ? 3.0 : myG === opG ? 1.4 : 0.6;
+            } else {
+              simulateAIMatch(m, false, 'league');
+              updateStandingsForMatch(state.leagues[lg.id].standings, m, true);
+            }
+          });
+          if (slot.round === lg.rounds) {
+            const champId = getSortedLeagueStandings(lg.id)[0].clubId;
+            awardTrophy(champId, `Чемпион ${lg.name}`, '🏆');
+          }
+        });
+      } else if (slot.type === 'euro_grp') {
+        const rIdx = slot.round - 1;
+        ['ucl', 'uel', 'uecl'].forEach(cupId => {
+          const cup = state.euroCups[cupId], meta = EURO_CUPS_META[cupId];
+          cup.groups.forEach(g => {
+            g.schedule[rIdx].forEach(m => {
+              if (userResult && (m.home === uid || m.away === uid)) {
+                m.hg = userResult.hg; m.ag = userResult.ag;
+                updateStandingsForMatch(g.standings, m, false);
+                const myG = m.home === uid ? m.hg : m.ag, opG = m.home === uid ? m.ag : m.hg;
+                prize = myG > opG ? meta.prizeMatch : myG === opG ? Math.round(meta.prizeMatch * 5) / 10 : 0.8;
+              } else {
+                simulateAIMatch(m, false, 'euro', cupId);
+                updateStandingsForMatch(g.standings, m, false);
+              }
+            });
+          });
+        });
+        checkEuroBracketProgression('euro_grp');
+      } else if (['euro_r16', 'euro_qf', 'euro_sf', 'euro_final'].includes(slot.type)) {
+        ['ucl', 'uel', 'uecl'].forEach(cupId => {
+          const cup = state.euroCups[cupId], meta = EURO_CUPS_META[cupId];
+          const list = slot.type === 'euro_r16' ? cup.r16 : slot.type === 'euro_qf' ? cup.qf : slot.type === 'euro_sf' ? cup.sf : (cup.final ? [cup.final] : []);
+          list.forEach(m => {
+            if (!m) return;
+            if (userResult && (m.home === uid || m.away === uid)) {
+              m.hg = userResult.hg; m.ag = userResult.ag; m.penH = userResult.penH; m.penA = userResult.penA;
+              m.winner = userResult.winner; m.played = true;
+              prize = slot.type === 'euro_final'
+                ? (m.winner === uid ? meta.prizeWin : Math.round(meta.prizeWin * 0.45))
+                : (m.winner === uid ? meta.prizeMatch * 1.6 : meta.prizeMatch * 0.6);
+            } else {
+              simulateAIMatch(m, true, 'euro', cupId);
+            }
+          });
+        });
+        checkEuroBracketProgression(slot.type);
+      }
+
+      if (userResult) {
+        const ment = MENTALITIES.find(m => m.id === state.mentality) || MENTALITIES[1];
+        userClub.squad.forEach((pid, idx) => {
+          const p = state.players[pid];
+          if (!p) return;
+          if (idx < 11) p.stamina = Math.max(46, Math.round(p.stamina - (8 + Math.random() * 5) * ment.stam));
+          else p.stamina = Math.min(100, p.stamina + 28);
+        });
+      }
+      userClub.squad.forEach(pid => {
+        const p = state.players[pid];
+        if (p) p.stamina = Math.min(100, p.stamina + 7);
+      });
+
+      if (prize > 0) {
+        prize = Math.round(prize * 10) / 10;
+        userClub.budget = Math.round((userClub.budget + prize) * 10) / 10;
+      }
+
+      state.calIdx++;
+      saveGame();
+      return prize;
+    }
+
+    function simulateUntilUserMatch() {
+      let skipped = 0;
+      while (state.calIdx < SEASON_CALENDAR.length && !getUserMatchForCurrentSlot()) {
+        completeCurrentCalendarSlot(null);
+        skipped++;
+      }
+      haptic('impact', 'light');
+      if (skipped > 0) {
+        const nextSlot = SEASON_CALENDAR[state.calIdx];
+        showToast(nextSlot ? `Симулировано дней: ${skipped}` : 'Сезон завершён!', 'info');
+      }
+      render();
+    }
+
+    /* =========================================================================
+     * 10. LIVE MATCH ENGINE
+     * ========================================================================= */
+    function startLiveMatch() {
+      const ctx = getUserMatchForCurrentSlot();
+      if (!ctx) return;
+      if (matchTimer) clearInterval(matchTimer);
+
+      liveMatch = {
+        ctx, home: ctx.match.home, away: ctx.match.away,
+        hg: 0, ag: 0, penH: null, penA: null, penLogH: [], penLogA: [], winner: null,
+        minute: 0, speed: 1, paused: false, finished: false, subsLeft: 5,
+        ballX: 50, ballY: 50, possH: 1, possA: 1, shotsH: 0, shotsA: 0, onTargetH: 0, onTargetA: 0,
+        xgH: 0, xgA: 0, bannerText: '', prizeEarned: 0,
+        events: [{ min: 0, type: 'whistle', text: `Стартовый свисток! ${ctx.compName}` }]
+      };
+      state.tab = 'match';
+      haptic('impact', 'medium');
+      runMatchLoop();
+      render();
+    }
+
+    function runMatchLoop() {
+      if (matchTimer) clearInterval(matchTimer);
+      const delay = liveMatch.speed === 4 ? 100 : liveMatch.speed === 2 ? 230 : 460;
+      matchTimer = setInterval(() => {
+        if (!liveMatch || liveMatch.paused || liveMatch.finished) return;
+        stepMatchMinute(false);
+      }, delay);
+    }
+
+    function stepMatchMinute(silent = false) {
+      if (!liveMatch || liveMatch.finished) return;
+      liveMatch.minute++;
+      liveMatch.bannerText = '';
+
+      const isUserHome = liveMatch.home === state.userClubId;
+      const hRat = getTeamRatings(liveMatch.home, isUserHome ? state.mentality : 'balance');
+      const aRat = getTeamRatings(liveMatch.away, !isUserHome ? state.mentality : 'balance');
+
+      const homeHasBall = Math.random() < Math.max(0.28, Math.min(0.72, 0.52 + (hRat.mid - aRat.mid) * 0.012));
+      if (homeHasBall) { liveMatch.possH++; liveMatch.ballX = 52 + Math.random() * 40; }
+      else { liveMatch.possA++; liveMatch.ballX = 8 + Math.random() * 40; }
+      liveMatch.ballY = 18 + Math.random() * 64;
+
+      const atkTeam = homeHasBall ? liveMatch.home : liveMatch.away;
+      const defTeam = homeHasBall ? liveMatch.away : liveMatch.home;
+      const chanceProb = 0.115 + ((homeHasBall ? hRat.atk : aRat.atk) - (homeHasBall ? aRat.def : hRat.def)) * 0.003;
+      const roll = Math.random();
+
+      if (roll < chanceProb) {
+        const shooter = pickWeightedPlayer(atkTeam, ['НАП', 'НАП', 'ПЗ']);
+        const keeper = pickWeightedPlayer(defTeam, ['ВР']);
+        const xg = Math.max(0.06, Math.min(0.42, 0.14 + (shooter.ovr - keeper.ovr) * 0.008 + Math.random() * 0.12));
+
+        if (homeHasBall) { liveMatch.shotsH++; liveMatch.xgH += xg; liveMatch.ballX = 91; }
+        else { liveMatch.shotsA++; liveMatch.xgA += xg; liveMatch.ballX = 9; }
+        liveMatch.ballY = 42 + Math.random() * 16;
+
+        const goalRoll = Math.random();
+        if (goalRoll < xg * 0.88) {
+          if (homeHasBall) { liveMatch.hg++; liveMatch.onTargetH++; }
+          else { liveMatch.ag++; liveMatch.onTargetA++; }
+
+          if (liveMatch.ctx.compType === 'league') shooter.goals++;
+          else if (liveMatch.ctx.cupId) shooter.euroGoals[liveMatch.ctx.cupId] = (shooter.euroGoals[liveMatch.ctx.cupId] || 0) + 1;
+
+          let assistTxt = '';
+          if (Math.random() < 0.72) {
+            const assister = pickWeightedPlayer(atkTeam, ['ПЗ', 'НАП', 'ЗАЩ']);
+            if (assister && assister.id !== shooter.id) {
+              if (liveMatch.ctx.compType === 'league') assister.assists++;
+              assistTxt = ` (пас: ${assister.name})`;
+            }
+          }
+          liveMatch.events.unshift({ min: liveMatch.minute, type: 'goal', text: `⚽ ГОООЛ! ${shooter.name} забивает за ${state.clubs[atkTeam].name}!${assistTxt}` });
+          liveMatch.bannerText = `⚽ ГОЛ! ${shooter.name}`;
+          if (!silent) haptic('notification', atkTeam === state.userClubId ? 'success' : 'warning');
+        } else if (goalRoll < xg * 0.88 + 0.35) {
+          if (homeHasBall) liveMatch.onTargetH++; else liveMatch.onTargetA++;
+          liveMatch.events.unshift({ min: liveMatch.minute, type: 'save', text: `🧤 Сейв! ${keeper.name} тащит удар (${shooter.name}).` });
+        } else if (Math.random() < 0.4) {
+          liveMatch.events.unshift({ min: liveMatch.minute, type: 'chance', text: `💨 Опасно! ${shooter.name} пробивает рядом со штангой.` });
+        }
+      } else if (roll > 0.974) {
+        const offender = pickWeightedPlayer(defTeam, ['ЗАЩ', 'ПЗ']);
+        liveMatch.events.unshift({ min: liveMatch.minute, type: 'card', text: `🟨 Жёлтая карточка: ${offender.name} (${state.clubs[defTeam].name}).` });
+      }
+
+      if (liveMatch.minute === 45) liveMatch.events.unshift({ min: 45, type: 'whistle', text: '⏱ Перерыв!' });
+
+      if (liveMatch.minute >= 90) {
+        liveMatch.finished = true;
+        if (matchTimer) clearInterval(matchTimer);
+        if (liveMatch.ctx.isKnockout) {
+          if (liveMatch.hg > liveMatch.ag) liveMatch.winner = liveMatch.home;
+          else if (liveMatch.ag > liveMatch.hg) liveMatch.winner = liveMatch.away;
+          else {
+            const pen = simulatePenaltyShootout(liveMatch.home, liveMatch.away);
+            liveMatch.penH = pen.penH; liveMatch.penA = pen.penA;
+            liveMatch.penLogH = pen.logH; liveMatch.penLogA = pen.logA;
+            liveMatch.winner = pen.winner;
+            liveMatch.events.unshift({ min: 90, type: 'goal', text: `🎯 Серия пенальти! ${state.clubs[liveMatch.winner].name} побеждает (${pen.penH}:${pen.penA})!` });
+            liveMatch.bannerText = `🎯 ПЕНАЛЬТИ ${pen.penH}:${pen.penA}`;
+          }
+        }
+        liveMatch.events.unshift({ min: 90, type: 'whistle', text: `🏁 Финальный свисток! Счёт ${liveMatch.hg}:${liveMatch.ag}${liveMatch.penH !== null ? ` (пен. ${liveMatch.penH}:${liveMatch.penA})` : ''}.` });
+        liveMatch.prizeEarned = completeCurrentCalendarSlot({ hg: liveMatch.hg, ag: liveMatch.ag, penH: liveMatch.penH, penA: liveMatch.penA, winner: liveMatch.winner });
+        if (!silent) haptic('notification', 'success');
+      }
+      if (!silent) render();
+    }
+
+    function quickFinishMatch() {
+      if (!liveMatch) startLiveMatch();
+      if (matchTimer) clearInterval(matchTimer);
+      while (liveMatch && !liveMatch.finished) stepMatchMinute(true);
+      haptic('notification', 'success');
+      render();
+    }
+
+    function startNextSeason() {
+      const leagueChamps = {}, prevStandingsByLeague = {};
+      LEAGUES_META.forEach(lg => {
+        const sorted = getSortedLeagueStandings(lg.id);
+        prevStandingsByLeague[lg.id] = sorted;
+        leagueChamps[lg.id] = sorted[0].clubId;
+      });
+
+      const prevEuroWinners = { ucl: state.euroCups.ucl.winner, uel: state.euroCups.uel.winner, uecl: state.euroCups.uecl.winner };
+      state.history.unshift({ season: state.season, ucl: prevEuroWinners.ucl, uel: prevEuroWinners.uel, uecl: prevEuroWinners.uecl, uefaSC: state.superCups.uefa.winner, leagueChamps });
+
+      Object.values(state.players).forEach(p => {
+        p.age++; p.goals = 0; p.assists = 0; p.euroGoals = { ucl: 0, uel: 0, uecl: 0 }; p.stamina = 100;
+        if (p.age <= 23) p.ovr = Math.min(94, p.ovr + (Math.random() < 0.65 ? 1 : 0));
+        else if (p.age >= 33) p.ovr = Math.max(64, p.ovr - (Math.random() < 0.65 ? 1 : 0));
+        p.value = calcValue(p.ovr, p.age);
+      });
+
+      const userClub = state.clubs[state.userClubId];
+      const pos = getClubLeaguePos(state.userClubId);
+      const seasonBonus = pos === 1 ? 35 : pos <= 4 ? 20 : 10;
+      userClub.budget = Math.round((userClub.budget + seasonBonus) * 10) / 10;
+
+      LEAGUES_META.forEach(lg => {
+        const cids = Object.values(state.clubs).filter(c => c.leagueId === lg.id).map(c => c.id);
+        cids.forEach(cid => { state.clubs[cid].form = []; });
+        state.leagues[lg.id] = { schedule: generateDoubleRoundRobin(cids), standings: createEmptyStandings(cids) };
+      });
+
+      const { euroCups, superCups } = setupSeasonTournaments(state.clubs, prevStandingsByLeague, prevEuroWinners);
+      state.euroCups = euroCups;
+      state.superCups = superCups;
+      state.season++;
+      state.calIdx = 0;
+      liveMatch = null;
+      saveGame();
+      closeModal();
+      showToast(`Сезон ${state.season}! Новые еврокубки и бонус +€${seasonBonus}M`, 'success');
+      haptic('notification', 'success');
+      state.tab = 'home';
+      render();
+    }
+
+    /* =========================================================================
+     * 11. SCREEN RENDERERS
+     * ========================================================================= */
+    function render() {
+      const main = document.getElementById('main-view');
+      const nav = document.getElementById('bottom-nav');
+
+      if (state.screen === 'start') {
+        nav.classList.add('hidden');
+        main.innerHTML = renderStartScreen();
+        bindStartEvents();
+        return;
+      }
+
+      nav.classList.remove('hidden');
+      updateNavHighlight();
+
+      if (state.tab === 'home') { main.innerHTML = renderHomeScreen(); bindHomeEvents(); }
+      else if (state.tab === 'squad') { main.innerHTML = renderSquadScreen(); bindSquadEvents(); }
+      else if (state.tab === 'leagues') { main.innerHTML = renderLeaguesScreen(); bindLeaguesEvents(); }
+      else if (state.tab === 'euro') { main.innerHTML = renderEuroScreen(); bindEuroEvents(); }
+      else if (state.tab === 'transfers') { main.innerHTML = renderTransfersScreen(); bindTransfersEvents(); }
+      else if (state.tab === 'match') { main.innerHTML = renderMatchScreen(); bindMatchEvents(); }
+    }
+
+    function updateNavHighlight() {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.tab;
+        btn.classList.toggle('text-emerald-400', active);
+        btn.classList.toggle('bg-emerald-500/10', active);
+        btn.classList.toggle('text-slate-400', !active);
+      });
+    }
+
+    /* --- 11.1 START SCREEN --- */
+    function renderStartScreen() {
+      const saved = loadSavedSummary();
+      let savedCard = '';
+      if (saved && saved.userClubId && saved.clubs && saved.clubs[saved.userClubId]) {
+        const sc = saved.clubs[saved.userClubId];
+        const lg = LEAGUES_META.find(l => l.id === sc.leagueId);
+        savedCard = `
+          <div class="bg-gradient-to-br from-emerald-950/80 to-slate-900 border border-emerald-500/40 rounded-3xl p-4 mb-5 shadow-lg">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Сохранённая карьера</span>
+              <span class="text-xs text-slate-400">Сезон ${saved.season} • Трофеев: ${sc.trophies?.length || 0}</span>
+            </div>
+            <div class="flex items-center gap-3 mb-4">
+              ${renderCrestSVG(sc, 50)}
+              <div class="flex-1 min-w-0">
+                <div class="font-extrabold text-base truncate">${sc.name}</div>
+                <div class="text-xs text-slate-400">${lg ? lg.flag + ' ' + lg.name : ''} • Бюджет €${sc.budget}M</div>
+              </div>
+            </div>
+            <button id="btn-continue-career" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm transition-all shadow-lg shadow-emerald-500/20">
+              Продолжить карьеру
+            </button>
+          </div>
+        `;
+      }
+
+      const leaguePills = LEAGUES_META.map(lg => {
+        const active = lg.id === state.selectedStartLeague;
+        return `
+          <button data-start-league="${lg.id}" class="shrink-0 px-3.5 py-2 rounded-2xl text-xs font-bold border transition-all flex items-center gap-1.5 ${
+            active ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow-md shadow-emerald-500/20' : 'bg-slate-900 text-slate-300 border-slate-800'
+          }"><span>${lg.flag}</span><span>${lg.name}</span><span class="opacity-65 text-[10px]">(${lg.teams})</span></button>
+        `;
+      }).join('');
+
+      const clubsInLeague = CLUBS_RAW.filter(c => c[1] === state.selectedStartLeague);
+      const clubCards = clubsInLeague.map(c => {
+        const mockClub = { id: c[0], name: c[2], abbr: c[3], colors: c[4], shape: c[5], pattern: c[6], tier: c[7], budget: c[8] };
+        const stars = mockClub.tier >= 86 ? '★★★★★' : mockClub.tier >= 81 ? '★★★★☆' : mockClub.tier >= 76 ? '★★★☆☆' : '★★☆☆☆';
+        return `
+          <button data-pick-club="${mockClub.id}" class="w-full bg-[#111827] hover:bg-slate-800/80 active:scale-[0.98] border border-slate-800 rounded-2xl p-3 flex items-center gap-3 transition-all text-left">
+            ${renderCrestSVG(mockClub, 44)}
+            <div class="flex-1 min-w-0">
+              <div class="font-bold text-sm text-white truncate">${mockClub.name}</div>
+              <div class="text-[11px] text-amber-400 tracking-tight mt-0.5">${stars} <span class="text-slate-400 ml-1">OVR ${mockClub.tier}</span></div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="text-xs font-extrabold text-emerald-400">€${mockClub.budget}M</div>
+              <div class="text-[10px] text-slate-500 font-medium">Бюджет</div>
+            </div>
+          </button>
+        `;
+      }).join('');
+
+      return `
+        <div class="p-4 pb-8 anim-in">
+          <div class="text-center pt-2 pb-5">
+            <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold mb-2">
+              <span>⚽</span> TELEGRAM MINI APP
+            </div>
+            <h1 class="text-2xl font-black tracking-tight text-white">Футбольный Менеджер <span class="text-emerald-400">PRO</span></h1>
+            <p class="text-xs text-slate-400 mt-1">10 лиг (182 клуба) • 36 клубов Европы • ЛЧ/ЛЕ/ЛК по 32 команды</p>
+          </div>
+          ${savedCard}
+          <div class="mb-3 flex items-center justify-between">
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-400">Новая карьера — выберите клуб</h2>
+            <span class="text-[11px] text-slate-500">10 лиг</span>
+          </div>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-2">${leaguePills}</div>
+          <div class="flex flex-col gap-2">${clubCards}</div>
+        </div>
+      `;
+    }
+
+    function bindStartEvents() {
+      const btnCont = document.getElementById('btn-continue-career');
+      if (btnCont) {
+        btnCont.addEventListener('click', () => {
+          const saved = loadSavedSummary();
+          if (saved) {
+            Object.assign(state, {
+              userClubId: saved.userClubId, season: saved.season, calIdx: saved.calIdx,
+              formation: saved.formation || '4-3-3', mentality: saved.mentality || 'balance',
+              clubs: saved.clubs, players: saved.players, leagues: saved.leagues,
+              euroCups: saved.euroCups, superCups: saved.superCups, history: saved.history || [],
+              tableLeagueId: saved.clubs[saved.userClubId].leagueId, screen: 'app', tab: 'home'
+            });
+            haptic('impact', 'medium');
+            render();
+          }
+        });
+      }
+      document.querySelectorAll('[data-start-league]').forEach(btn => {
+        btn.addEventListener('click', () => { state.selectedStartLeague = btn.dataset.startLeague; haptic('selection'); render(); });
+      });
+      document.querySelectorAll('[data-pick-club]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const cid = btn.dataset.pickClub;
+          const world = buildInitialWorld();
+          Object.assign(state, {
+            clubs: world.clubs, players: world.players, leagues: world.leagues,
+            euroCups: world.euroCups, superCups: world.superCups, history: [],
+            userClubId: cid, season: 1, calIdx: 0, formation: '4-3-3', mentality: 'balance',
+            tableLeagueId: world.clubs[cid].leagueId, screen: 'app', tab: 'home'
+          });
+          liveMatch = null;
+          saveGame();
+          haptic('notification', 'success');
+          showToast(`Добро пожаловать в ${state.clubs[cid].name}!`, 'success');
+          render();
+        });
+      });
+    }
+
+    /* --- 11.2 HOME SCREEN --- */
+    function renderHomeScreen() {
+      const club = state.clubs[state.userClubId];
+      const lg = LEAGUES_META.find(l => l.id === club.leagueId);
+      const pos = getClubLeaguePos(club.id);
+      const ovr = getClubOvr(club.id);
+      const seasonOver = state.calIdx >= SEASON_CALENDAR.length;
+      const currentSlot = !seasonOver ? SEASON_CALENDAR[state.calIdx] : null;
+      const matchCtx = !seasonOver ? getUserMatchForCurrentSlot() : null;
+
+      let userEuroBadge = `<span class="text-[11px] text-slate-500">Без еврокубков в этом сезоне</span>`;
+      for (const cid of ['ucl', 'uel', 'uecl']) {
+        if (state.euroCups[cid].participants.includes(club.id)) {
+          const m = EURO_CUPS_META[cid];
+          userEuroBadge = `<span class="px-2 py-0.5 rounded-full border text-[10px] font-bold ${m.bg} ${m.color}">${m.icon} ${m.name}</span>`;
+          break;
+        }
+      }
+
+      let actionCard = '';
+      if (seasonOver) {
+        actionCard = `
+          <div class="bg-gradient-to-br from-amber-500/20 to-slate-900 border border-amber-400/40 rounded-3xl p-5 text-center mb-4">
+            <div class="text-3xl mb-1">🏆</div>
+            <div class="font-extrabold text-lg text-white">Сезон ${state.season} завершён!</div>
+            <div class="text-xs text-slate-300 mt-1 mb-4">Место в ${lg.name}: <span class="text-amber-400 font-bold">${pos}-е из ${lg.teams}</span></div>
+            <button id="btn-season-summary" class="w-full py-3.5 rounded-2xl bg-amber-400 text-slate-950 font-extrabold text-sm active:scale-[0.98] transition-all">
+              Итоги сезона и Сезон ${state.season + 1}
+            </button>
+          </div>
+        `;
+      } else if (matchCtx) {
+        const home = state.clubs[matchCtx.match.home], away = state.clubs[matchCtx.match.away];
+        actionCard = `
+          <div class="bg-[#111827] border border-slate-800 rounded-3xl p-4 mb-4 shadow-lg">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <span class="px-2.5 py-1 rounded-full border text-[10px] font-extrabold ${matchCtx.badgeCls}">${matchCtx.compName}</span>
+              ${matchCtx.isKnockout ? `<span class="text-[10px] font-bold text-amber-400">Плей-офф / Кубок</span>` : ''}
+            </div>
+            <div class="grid grid-cols-3 items-center gap-2 mb-4">
+              <div class="flex flex-col items-center text-center">
+                ${renderCrestSVG(home, 52)}
+                <div class="text-xs font-bold mt-1.5 leading-tight">${home.name}</div>
+                <div class="text-[10px] text-slate-400">${home.flag || ''} OVR ${getClubOvr(home.id)}</div>
+              </div>
+              <div class="text-center">
+                <div class="text-xs font-black text-slate-500">VS</div>
+                <div class="text-[10px] text-slate-400 mt-1">${state.formation}</div>
+              </div>
+              <div class="flex flex-col items-center text-center">
+                ${renderCrestSVG(away, 52)}
+                <div class="text-xs font-bold mt-1.5 leading-tight">${away.name}</div>
+                <div class="text-[10px] text-slate-400">${away.flag || ''} OVR ${getClubOvr(away.id)}</div>
+              </div>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-play-live" class="flex-1 py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm transition-all shadow-lg shadow-emerald-500/25">
+                ⚽ Играть матч
+              </button>
+              <button id="btn-quick-home" class="px-4 py-3.5 rounded-2xl bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-xs">
+                ⚡ Итог
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        actionCard = `
+          <div class="bg-[#111827] border border-slate-800 rounded-3xl p-4 mb-4 shadow-lg text-center">
+            <div class="text-[11px] font-bold uppercase text-sky-400 mb-1">Календарь сезона</div>
+            <div class="font-extrabold text-base text-white mb-1">${currentSlot.label}</div>
+            <p class="text-xs text-slate-400 mb-4">Ваш клуб не играет в этот день. Симулируйте календарь до вашего следующего матча.</p>
+            <button id="btn-sim-to-next" class="w-full py-3.5 rounded-2xl bg-sky-500 hover:bg-sky-400 active:scale-[0.98] text-slate-950 font-extrabold text-sm transition-all">
+              ⏩ Симулировать до моего матча
+            </button>
+          </div>
+        `;
+      }
+
+      const formHTML = club.form.length
+        ? club.form.map(f => {
+            const cls = f === 'В' ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40'
+                      : f === 'Н' ? 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                      : 'bg-rose-500/20 text-rose-400 border-rose-500/40';
+            return `<span class="w-6 h-6 rounded-lg border text-[11px] font-extrabold flex items-center justify-center ${cls}">${f}</span>`;
+          }).join('')
+        : `<span class="text-xs text-slate-500">Нет матчей</span>`;
+
+      const trophiesHTML = club.trophies.length
+        ? club.trophies.map(t => `
+            <div class="shrink-0 bg-slate-900 border border-amber-500/30 rounded-xl px-2.5 py-1.5 flex items-center gap-1.5">
+              <span>${t.icon}</span>
+              <div class="text-left">
+                <div class="text-[10px] font-bold text-amber-300 leading-tight">${t.title}</div>
+                <div class="text-[9px] text-slate-400">Сезон ${t.season}</div>
+              </div>
+            </div>
+          `).join('')
+        : `<div class="text-xs text-slate-500">Выиграйте чемпионат, еврокубок или суперкубок — трофеи появятся здесь!</div>`;
+
+      return `
+        <div class="p-4 content-safe-bottom anim-in">
+          <div class="flex items-center justify-between gap-2 mb-3">
+            <div class="flex items-center gap-3 min-w-0">
+              ${renderCrestSVG(club, 52)}
+              <div class="min-w-0">
+                <div class="font-black text-lg leading-tight truncate">${club.name}</div>
+                <div class="text-xs text-slate-400">${lg.flag} ${lg.name} • Сезон ${state.season}</div>
+              </div>
+            </div>
+            <div class="flex gap-1.5 shrink-0">
+              <button id="btn-switch-club" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-slate-400 hover:text-white" title="Меню">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+              </button>
+              <button id="btn-reset-modal" class="p-2 rounded-xl bg-slate-900 border border-slate-800 text-rose-400 hover:bg-rose-500/15" title="Сброс">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="mb-3">${userEuroBadge}</div>
+
+          <div class="grid grid-cols-3 gap-2.5 mb-4">
+            <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3 text-center">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Место</div>
+              <div class="text-xl font-black text-white mt-0.5">${pos}<span class="text-xs text-slate-500">/${lg.teams}</span></div>
+            </div>
+            <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3 text-center">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Бюджет</div>
+              <div class="text-xl font-black text-emerald-400 mt-0.5">€${club.budget}M</div>
+            </div>
+            <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3 text-center">
+              <div class="text-[10px] font-bold uppercase text-slate-400">Сила XI</div>
+              <div class="text-xl font-black text-sky-400 mt-0.5">${ovr}</div>
+            </div>
+          </div>
+
+          ${actionCard}
+
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3.5 mb-3 flex items-center justify-between">
+            <span class="text-xs font-bold text-slate-300">Форма в лиге</span>
+            <div class="flex gap-1.5">${formHTML}</div>
+          </div>
+
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3.5">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold text-amber-400">🏛 Музей трофеев</span>
+              <span class="text-[11px] font-bold text-slate-400">Всего: ${club.trophies.length}</span>
+            </div>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar">${trophiesHTML}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function bindHomeEvents() {
+      const btnPlay = document.getElementById('btn-play-live');
+      if (btnPlay) btnPlay.addEventListener('click', startLiveMatch);
+      const btnQuick = document.getElementById('btn-quick-home');
+      if (btnQuick) btnQuick.addEventListener('click', () => { startLiveMatch(); quickFinishMatch(); });
+      const btnSimNext = document.getElementById('btn-sim-to-next');
+      if (btnSimNext) btnSimNext.addEventListener('click', simulateUntilUserMatch);
+      const btnSeason = document.getElementById('btn-season-summary');
+      if (btnSeason) btnSeason.addEventListener('click', openSeasonEndModal);
+      const btnSwitch = document.getElementById('btn-switch-club');
+      if (btnSwitch) btnSwitch.addEventListener('click', () => { haptic('selection'); state.screen = 'start'; render(); });
+      const btnReset = document.getElementById('btn-reset-modal');
+      if (btnReset) {
+        btnReset.addEventListener('click', () => {
+          openModal(`
+            <div class="text-center">
+              <div class="text-3xl mb-2">⚠️</div>
+              <h3 class="text-base font-black text-white mb-1">Сбросить карьеру?</h3>
+              <p class="text-xs text-slate-400 mb-4">Текущий прогресс, состав и трофеи будут удалены.</p>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="cancel-reset" class="py-3 rounded-2xl bg-slate-800 text-slate-300 font-bold text-xs">Отмена</button>
+                <button id="confirm-reset" class="py-3 rounded-2xl bg-rose-500 text-white font-extrabold text-xs">Сбросить</button>
+              </div>
+            </div>
+          `);
+          document.getElementById('cancel-reset').addEventListener('click', closeModal);
+          document.getElementById('confirm-reset').addEventListener('click', resetCareerStorage);
+        });
+      }
+    }
+
+    /* --- 11.3 SQUAD & TACTICS SCREEN --- */
+    function renderSquadScreen() {
+      const club = state.clubs[state.userClubId];
+      const form = FORMATIONS[state.formation];
+      const xiIds = club.squad.slice(0, 11), benchIds = club.squad.slice(11);
+
+      const formationBtns = Object.keys(FORMATIONS).map(f => `
+        <button data-set-form="${f}" class="px-2.5 py-1.5 rounded-xl text-xs font-bold border ${
+          state.formation === f ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-900 text-slate-300 border-slate-800'
+        }">${f}</button>
+      `).join('');
+
+      const mentalityBtns = MENTALITIES.map(m => `
+        <button data-set-ment="${m.id}" class="py-1.5 px-1.5 rounded-xl text-[11px] font-bold border ${
+          state.mentality === m.id ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-900 text-slate-300 border-slate-800'
+        }">${m.label}</button>
+      `).join('');
+
+      const pitchNodes = xiIds.map((pid, idx) => {
+        const p = state.players[pid];
+        const [x, y] = form.coords[idx] || [50, 50];
+        const isSel = state.swapSelectedId === pid;
+        const shortName = p.name.split(' ').slice(-1)[0];
+        return `
+          <button data-swap-pid="${pid}" style="left:${x}%; top:${y}%"
+            class="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center transition-transform ${isSel ? 'scale-110 z-20' : 'z-10'}">
+            <div class="relative rounded-full p-0.5 ${isSel ? 'ring-2 ring-emerald-400 bg-emerald-400/30' : ''}">
+              ${renderFaceSVG(p.name, club.colors[0], 34)}
+              <span class="absolute -bottom-1 -right-1 px-1 rounded-md bg-slate-950 border border-slate-700 text-[9px] font-black text-emerald-400">${p.ovr}</span>
+            </div>
+            <div class="mt-0.5 px-1.5 rounded bg-slate-950/85 text-[9px] font-bold text-white max-w-[66px] truncate">${shortName}</div>
+          </button>
+        `;
+      }).join('');
+
+      const renderPlayerRow = (pid, isXI) => {
+        const p = state.players[pid];
+        const isSel = state.swapSelectedId === pid;
+        const posColor = p.pos === 'ВР' ? 'text-amber-400 bg-amber-500/15'
+                       : p.pos === 'ЗАЩ' ? 'text-sky-400 bg-sky-500/15'
+                       : p.pos === 'ПЗ' ? 'text-emerald-400 bg-emerald-500/15'
+                       : 'text-rose-400 bg-rose-500/15';
+        return `
+          <div class="flex items-center gap-2 p-2.5 rounded-2xl border ${isSel ? 'bg-emerald-500/15 border-emerald-400' : 'bg-[#111827] border-slate-800/90'}">
+            <button data-swap-pid="${pid}" class="flex-1 flex items-center gap-2.5 text-left min-w-0">
+              ${renderFaceSVG(p.name, club.colors[0], 38)}
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold ${posColor}">${p.pos}</span>
+                  <span class="font-bold text-xs text-white truncate">${p.name}</span>
+                </div>
+                <div class="flex items-center gap-2 mt-1">
+                  <div class="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                    <div class="h-full ${p.stamina >= 75 ? 'bg-emerald-500' : p.stamina >= 55 ? 'bg-amber-400' : 'bg-rose-500'}" style="width:${p.stamina}%"></div>
+                  </div>
+                  <span class="text-[10px] text-slate-400">${p.stamina}% • ${p.age}л</span>
+                </div>
+              </div>
+              <div class="text-right pr-1">
+                <div class="text-sm font-black text-white">${p.ovr}</div>
+                <div class="text-[9px] text-slate-500">${isXI ? 'Основа' : 'Запас'}</div>
+              </div>
+            </button>
+            <button data-info-pid="${pid}" class="w-8 h-8 rounded-xl bg-slate-800 text-slate-300 flex items-center justify-center shrink-0 text-xs font-bold">i</button>
+          </div>
+        `;
+      };
+
+      return `
+        <div class="p-4 content-safe-bottom anim-in">
+          <div class="flex items-center justify-between mb-3">
+            <h1 class="text-lg font-black">Состав и Тактика</h1>
+            <span class="text-xs font-bold text-emerald-400">OVR ${getClubOvr(club.id)}</span>
+          </div>
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3 mb-3">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-bold text-slate-400 uppercase">Схема</span>
+              <div class="flex gap-1.5">${formationBtns}</div>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 mt-2.5">${mentalityBtns}</div>
+          </div>
+          <div class="mini-pitch rounded-3xl h-[290px] mb-3 shadow-inner">
+            <div class="absolute inset-x-0 top-1/2 h-px bg-white/25"></div>
+            <div class="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-20 h-20 rounded-full border border-white/25"></div>
+            <div class="absolute left-1/2 top-0 -translate-x-1/2 w-36 h-12 border-b border-x border-white/25"></div>
+            <div class="absolute left-1/2 bottom-0 -translate-x-1/2 w-36 h-12 border-t border-x border-white/25"></div>
+            ${pitchNodes}
+          </div>
+          <div class="text-[11px] text-slate-400 text-center mb-3">
+            ${state.swapSelectedId ? `<span class="text-emerald-400 font-bold">Выбран: ${state.players[state.swapSelectedId].name} — выберите второго</span>` : 'Нажмите на двух игроков для перестановки'}
+          </div>
+          <div class="text-xs font-bold uppercase text-slate-400 mb-2">Основа (11)</div>
+          <div class="flex flex-col gap-2 mb-4">${xiIds.map(id => renderPlayerRow(id, true)).join('')}</div>
+          <div class="text-xs font-bold uppercase text-slate-400 mb-2">Запас (${benchIds.length})</div>
+          <div class="flex flex-col gap-2">${benchIds.map(id => renderPlayerRow(id, false)).join('')}</div>
+        </div>
+      `;
+    }
+
+    function bindSquadEvents() {
+      document.querySelectorAll('[data-set-form]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.formation = btn.dataset.setForm;
+          const club = state.clubs[state.userClubId];
+          club.squad = orderSquadForFormation(club.squad, state.players, state.formation);
+          state.swapSelectedId = null;
+          saveGame(); haptic('selection'); render();
+        });
+      });
+      document.querySelectorAll('[data-set-ment]').forEach(btn => {
+        btn.addEventListener('click', () => { state.mentality = btn.dataset.setMent; saveGame(); haptic('selection'); render(); });
+      });
+      document.querySelectorAll('[data-swap-pid]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pid = btn.dataset.swapPid;
+          if (!state.swapSelectedId) { state.swapSelectedId = pid; haptic('selection'); }
+          else if (state.swapSelectedId === pid) { state.swapSelectedId = null; }
+          else {
+            const sq = state.clubs[state.userClubId].squad;
+            const i1 = sq.indexOf(state.swapSelectedId), i2 = sq.indexOf(pid);
+            if (i1 !== -1 && i2 !== -1) { [sq[i1], sq[i2]] = [sq[i2], sq[i1]]; saveGame(); haptic('impact', 'light'); }
+            state.swapSelectedId = null;
+          }
+          render();
+        });
+      });
+      document.querySelectorAll('[data-info-pid]').forEach(btn => btn.addEventListener('click', () => openPlayerModal(btn.dataset.infoPid)));
+    }
+
+    /* --- 11.4 LEAGUES SCREEN (10 LEAGUES + SCORERS) --- */
+    function renderLeaguesScreen() {
+      const lgMeta = LEAGUES_META.find(l => l.id === state.tableLeagueId);
+      const leaguePills = LEAGUES_META.map(lg => `
+        <button data-tbl-league="${lg.id}" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold border ${
+          lg.id === state.tableLeagueId ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-900 text-slate-300 border-slate-800'
+        }">${lg.flag} ${lg.name}</button>
+      `).join('');
+
+      let bodyHTML = '';
+      if (state.tableSubTab === 'standings') {
+        const rows = getSortedLeagueStandings(state.tableLeagueId);
+        bodyHTML = `
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden">
+            <table class="w-full text-xs">
+              <thead class="bg-slate-900/90 text-[10px] uppercase text-slate-400">
+                <tr>
+                  <th class="py-2.5 pl-3 text-left">М</th>
+                  <th class="py-2.5 text-left">Клуб</th>
+                  <th class="py-2.5 text-center">И</th>
+                  <th class="py-2.5 text-center">В</th>
+                  <th class="py-2.5 text-center">Н</th>
+                  <th class="py-2.5 text-center">П</th>
+                  <th class="py-2.5 text-center">З-П</th>
+                  <th class="py-2.5 pr-3 text-right">О</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-800/80">
+                ${rows.map((r, i) => {
+                  const c = state.clubs[r.clubId];
+                  const isMe = c.id === state.userClubId;
+                  const zoneColor = i < lgMeta.ucl ? 'text-sky-400'
+                                  : i < lgMeta.ucl + lgMeta.uel ? 'text-orange-400'
+                                  : i < lgMeta.ucl + lgMeta.uel + lgMeta.uecl ? 'text-emerald-400'
+                                  : 'text-slate-400';
+                  return `
+                    <tr class="${isMe ? 'bg-emerald-500/15' : ''}">
+                      <td class="py-2 pl-3 font-black ${zoneColor}">${i + 1}</td>
+                      <td class="py-2">
+                        <div class="flex items-center gap-2">
+                          ${renderCrestSVG(c, 22)}
+                          <span class="font-bold truncate max-w-[125px] ${isMe ? 'text-emerald-300' : 'text-white'}">${c.name}</span>
+                        </div>
+                      </td>
+                      <td class="py-2 text-center text-slate-300">${r.p}</td>
+                      <td class="py-2 text-center text-slate-300">${r.w}</td>
+                      <td class="py-2 text-center text-slate-400">${r.d}</td>
+                      <td class="py-2 text-center text-slate-400">${r.l}</td>
+                      <td class="py-2 text-center text-slate-400">${r.gf}-${r.ga}</td>
+                      <td class="py-2 pr-3 text-right font-black text-white">${r.pts}</td>
+                    </tr>
+                  `;
+                }).join('')}
+              </tbody>
+            </table>
+          </div>
+          <div class="flex gap-3 text-[10px] text-slate-400 mt-2.5 px-1">
+            <span><span class="text-sky-400 font-bold">●</span> ЛЧ (${lgMeta.ucl})</span>
+            <span><span class="text-orange-400 font-bold">●</span> ЛЕ (${lgMeta.uel})</span>
+            <span><span class="text-emerald-400 font-bold">●</span> ЛК (${lgMeta.uecl})</span>
+          </div>
+        `;
+      } else {
+        const scorers = Object.values(state.players)
+          .filter(p => state.clubs[p.clubId].leagueId === state.tableLeagueId)
+          .sort((a, b) => b.goals - a.goals || b.assists - a.assists || b.ovr - a.ovr)
+          .slice(0, 15);
+        bodyHTML = `
+          <div class="flex flex-col gap-2">
+            ${scorers.map((p, i) => {
+              const c = state.clubs[p.clubId];
+              return `
+                <button data-info-pid="${p.id}" class="w-full bg-[#111827] border border-slate-800 rounded-2xl p-3 flex items-center gap-3 text-left">
+                  <span class="w-5 text-xs font-black ${i < 3 ? 'text-amber-400' : 'text-slate-500'}">${i + 1}</span>
+                  ${renderFaceSVG(p.name, c.colors[0], 36)}
+                  <div class="flex-1 min-w-0">
+                    <div class="font-bold text-xs text-white truncate">${p.name}</div>
+                    <div class="flex items-center gap-1.5 text-[10px] text-slate-400 mt-0.5">${renderCrestSVG(c, 15)} <span class="truncate">${c.name}</span></div>
+                  </div>
+                  <div class="text-right">
+                    <div class="text-sm font-black text-emerald-400">⚽ ${p.goals}</div>
+                    <div class="text-[10px] text-slate-400">🎯 ${p.assists}</div>
+                  </div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="p-4 content-safe-bottom anim-in">
+          <h1 class="text-lg font-black mb-3">Чемпионаты (10 лиг)</h1>
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3">${leaguePills}</div>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <button data-tbl-sub="standings" class="py-2 rounded-xl text-xs font-bold border ${state.tableSubTab==='standings' ? 'bg-slate-800 text-white border-slate-600' : 'bg-slate-900/60 text-slate-400 border-slate-800'}">Таблица (${lgMeta.teams})</button>
+            <button data-tbl-sub="scorers" class="py-2 rounded-xl text-xs font-bold border ${state.tableSubTab==='scorers' ? 'bg-slate-800 text-white border-slate-600' : 'bg-slate-900/60 text-slate-400 border-slate-800'}">Бомбардиры</button>
+          </div>
+          ${bodyHTML}
+        </div>
+      `;
+    }
+
+    function bindLeaguesEvents() {
+      document.querySelectorAll('[data-tbl-league]').forEach(btn => btn.addEventListener('click', () => { state.tableLeagueId = btn.dataset.tblLeague; haptic('selection'); render(); }));
+      document.querySelectorAll('[data-tbl-sub]').forEach(btn => btn.addEventListener('click', () => { state.tableSubTab = btn.dataset.tblSub; haptic('selection'); render(); }));
+      document.querySelectorAll('[data-info-pid]').forEach(btn => btn.addEventListener('click', () => openPlayerModal(btn.dataset.infoPid)));
+    }
+
+    /* --- 11.5 EUROPEAN CUPS (8 GROUPS + R16/QF/SF/FINAL) & SUPER CUPS --- */
+    function renderKnockoutCard(m, label = '') {
+      if (!m) return `<div class="bg-slate-900/60 border border-slate-800 rounded-2xl p-3 text-center text-xs text-slate-500">Ожидается жеребьёвка</div>`;
+      const h = state.clubs[m.home], a = state.clubs[m.away];
+      const isUser = m.home === state.userClubId || m.away === state.userClubId;
+      return `
+        <div class="bg-[#111827] border ${isUser ? 'border-emerald-500/60' : 'border-slate-800'} rounded-2xl p-3">
+          ${label ? `<div class="text-[10px] font-bold text-slate-400 mb-1.5">${label}</div>` : ''}
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2 flex-1 min-w-0">
+              ${renderCrestSVG(h, 24)}
+              <span class="text-xs font-bold truncate ${m.winner === h.id ? 'text-emerald-400' : 'text-white'}">${h.flag || ''} ${h.name}</span>
+            </div>
+            <div class="px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-800 text-xs font-black shrink-0 text-center">
+              ${m.played ? `${m.hg}:${m.ag}` : 'vs'}
+              ${m.penH !== null ? `<div class="text-[9px] text-amber-400 font-bold">пен ${m.penH}:${m.penA}</div>` : ''}
+            </div>
+            <div class="flex items-center justify-end gap-2 flex-1 min-w-0">
+              <span class="text-xs font-bold truncate text-right ${m.winner === a.id ? 'text-emerald-400' : 'text-white'}">${a.name} ${a.flag || ''}</span>
+              ${renderCrestSVG(a, 24)}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEuroScreen() {
+      const topTabs = [
+        { id: 'ucl', label: '🏆 ЛЧ' },
+        { id: 'uel', label: '🟠 ЛЕ' },
+        { id: 'uecl', label: '🟢 ЛК' },
+        { id: 'supercups', label: '🏅 Суперкубки' }
+      ].map(t => `
+        <button data-euro-tab="${t.id}" class="py-2 px-2 rounded-xl text-[11px] font-extrabold border transition-all ${
+          state.euroTab === t.id ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-900 text-slate-300 border-slate-800'
+        }">${t.label}</button>
+      `).join('');
+
+      let contentHTML = '';
+      if (state.euroTab === 'supercups') {
+        const uefaSC = state.superCups.uefa;
+        const natCards = LEAGUES_META.map(lg => renderKnockoutCard(state.superCups.national[lg.id], `${lg.flag} ${lg.supercup}`)).join('');
+        contentHTML = `
+          <div class="mb-4">
+            <div class="text-xs font-bold uppercase text-indigo-400 mb-2">🇪🇺 Суперкубок УЕФА • Сезон ${state.season}</div>
+            ${renderKnockoutCard(uefaSC, 'Победитель ЛЧ vs Победитель ЛЕ')}
+          </div>
+          <div class="text-xs font-bold uppercase text-amber-400 mb-2">🏅 Суперкубки стран (10 стран)</div>
+          <div class="flex flex-col gap-2">${natCards}</div>
+        `;
+      } else {
+        const cup = state.euroCups[state.euroTab], meta = EURO_CUPS_META[state.euroTab];
+        const subTabs = [
+          { id: 'groups', label: 'Группы (8)' },
+          { id: 'playoffs', label: 'Плей-офф' },
+          { id: 'scorers', label: 'Бомбардиры' },
+          { id: 'history', label: 'История' }
+        ].map(st => `
+          <button data-euro-sub="${st.id}" class="py-1.5 rounded-xl text-[11px] font-bold border ${
+            state.euroSubTab === st.id ? 'bg-slate-800 text-white border-slate-600' : 'bg-slate-900/60 text-slate-400 border-slate-800'
+          }">${st.label}</button>
+        `).join('');
+
+        let inner = '';
+        if (state.euroSubTab === 'groups') {
+          inner = cup.groups.map(g => {
+            const rows = sortStandingsMap(g.standings);
+            return `
+              <div class="bg-[#111827] border border-slate-800 rounded-2xl overflow-hidden mb-3">
+                <div class="px-3 py-2 bg-slate-900/90 text-xs font-extrabold ${meta.color} flex justify-between">
+                  <span>Группа ${g.name}</span>
+                  <span class="text-[10px] text-slate-400">Топ-2 в 1/8</span>
+                </div>
+                <table class="w-full text-xs">
+                  <tbody class="divide-y divide-slate-800/80">
+                    ${rows.map((r, i) => {
+                      const c = state.clubs[r.clubId];
+                      const isMe = c.id === state.userClubId;
+                      return `
+                        <tr class="${isMe ? 'bg-emerald-500/15' : ''}">
+                          <td class="py-2 pl-3 w-6 font-black ${i < 2 ? 'text-emerald-400' : 'text-slate-500'}">${i + 1}</td>
+                          <td class="py-2">
+                            <div class="flex items-center gap-2">
+                              ${renderCrestSVG(c, 22)}
+                              <span class="font-bold truncate max-w-[140px] ${isMe ? 'text-emerald-300' : 'text-white'}">${c.flag || ''} ${c.name}</span>
+                            </div>
+                          </td>
+                          <td class="py-2 text-center text-slate-400 w-7">${r.p}</td>
+                          <td class="py-2 text-center text-slate-400 w-12">${r.gf}-${r.ga}</td>
+                          <td class="py-2 pr-3 text-right font-black text-white w-8">${r.pts}</td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+            `;
+          }).join('');
+        } else if (state.euroSubTab === 'playoffs') {
+          inner = `
+            <div class="mb-3">
+              <div class="text-xs font-bold uppercase text-amber-400 mb-2">🏆 Финал</div>
+              ${renderKnockoutCard(cup.final)}
+            </div>
+            <div class="mb-3">
+              <div class="text-xs font-bold uppercase text-sky-400 mb-2">1/2 финала</div>
+              <div class="flex flex-col gap-2">${cup.sf.length ? cup.sf.map(m => renderKnockoutCard(m)).join('') : renderKnockoutCard(null)}</div>
+            </div>
+            <div class="mb-3">
+              <div class="text-xs font-bold uppercase text-emerald-400 mb-2">1/4 финала</div>
+              <div class="flex flex-col gap-2">${cup.qf.length ? cup.qf.map(m => renderKnockoutCard(m)).join('') : renderKnockoutCard(null)}</div>
+            </div>
+            <div>
+              <div class="text-xs font-bold uppercase text-slate-400 mb-2">1/8 финала</div>
+              <div class="flex flex-col gap-2">${cup.r16.length ? cup.r16.map(m => renderKnockoutCard(m)).join('') : renderKnockoutCard(null)}</div>
+            </div>
+          `;
+        } else if (state.euroSubTab === 'scorers') {
+          const scorers = Object.values(state.players)
+            .filter(p => (p.euroGoals?.[state.euroTab] || 0) > 0)
+            .sort((a, b) => (b.euroGoals[state.euroTab] || 0) - (a.euroGoals[state.euroTab] || 0))
+            .slice(0, 15);
+          inner = scorers.length ? `
+            <div class="flex flex-col gap-2">
+              ${scorers.map((p, i) => {
+                const c = state.clubs[p.clubId];
+                return `
+                  <button data-info-pid="${p.id}" class="w-full bg-[#111827] border border-slate-800 rounded-2xl p-3 flex items-center gap-3 text-left">
+                    <span class="w-5 text-xs font-black ${i < 3 ? 'text-amber-400' : 'text-slate-500'}">${i + 1}</span>
+                    ${renderFaceSVG(p.name, c.colors[0], 34)}
+                    <div class="flex-1 min-w-0">
+                      <div class="font-bold text-xs text-white truncate">${p.name}</div>
+                      <div class="text-[10px] text-slate-400 truncate">${c.flag || ''} ${c.name}</div>
+                    </div>
+                    <div class="text-sm font-black ${meta.color}">⚽ ${p.euroGoals[state.euroTab]}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          ` : `<div class="text-center text-xs text-slate-500 py-8">Голы в турнире ещё не забиты</div>`;
+        } else {
+          inner = state.history.length ? `
+            <div class="flex flex-col gap-2">
+              ${state.history.map(h => {
+                const w = state.clubs[h[state.euroTab]];
+                return w ? `
+                  <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
+                    <span class="text-xs font-bold text-slate-400">Сезон ${h.season}</span>
+                    <div class="flex items-center gap-2">${renderCrestSVG(w, 26)}<span class="text-xs font-extrabold text-white">${w.flag || ''} ${w.name}</span></div>
+                  </div>
+                ` : '';
+              }).join('')}
+            </div>
+          ` : `<div class="text-center text-xs text-slate-500 py-8">История победителей появится после 1-го сезона</div>`;
+        }
+        contentHTML = `<div class="grid grid-cols-4 gap-1.5 mb-3">${subTabs}</div>${inner}`;
+      }
+
+      return `
+        <div class="p-4 content-safe-bottom anim-in">
+          <div class="flex items-center justify-between mb-3">
+            <h1 class="text-lg font-black">Еврокубки и Суперкубки</h1>
+            <span class="text-xs font-bold text-slate-400">Сезон ${state.season}</span>
+          </div>
+          <div class="grid grid-cols-4 gap-1.5 mb-3">${topTabs}</div>
+          ${contentHTML}
+        </div>
+      `;
+    }
+
+    function bindEuroEvents() {
+      document.querySelectorAll('[data-euro-tab]').forEach(btn => btn.addEventListener('click', () => { state.euroTab = btn.dataset.euroTab; haptic('selection'); render(); }));
+      document.querySelectorAll('[data-euro-sub]').forEach(btn => btn.addEventListener('click', () => { state.euroSubTab = btn.dataset.euroSub; haptic('selection'); render(); }));
+      document.querySelectorAll('[data-info-pid]').forEach(btn => btn.addEventListener('click', () => openPlayerModal(btn.dataset.infoPid)));
+    }
+
+    /* --- 11.6 TRANSFERS SCREEN --- */
+    function buyPlayer(pid) {
+      const p = state.players[pid], userClub = state.clubs[state.userClubId], sellerClub = state.clubs[p.clubId];
+      if (!p || p.clubId === state.userClubId) return;
+      if (userClub.budget < p.value) { haptic('notification', 'error'); showToast('Недостаточно средств в бюджете!', 'error'); return; }
+      if (sellerClub.squad.length <= 12) { haptic('notification', 'warning'); showToast('Клуб не может отпустить игрока', 'warning'); return; }
+      userClub.budget = Math.round((userClub.budget - p.value) * 10) / 10;
+      sellerClub.budget = Math.round((sellerClub.budget + p.value) * 10) / 10;
+      sellerClub.squad = sellerClub.squad.filter(id => id !== pid);
+      userClub.squad.push(pid);
+      p.clubId = userClub.id;
+      saveGame(); haptic('notification', 'success');
+      showToast(`Трансфер! ${p.name} перешёл в ${userClub.name}`, 'success');
+      render();
+    }
+
+    function sellPlayer(pid) {
+      const p = state.players[pid], userClub = state.clubs[state.userClubId];
+      if (!p || p.clubId !== state.userClubId) return;
+      if (userClub.squad.length <= 12) { haptic('notification', 'error'); showToast('Минимум 12 игроков в составе', 'error'); return; }
+      const others = Object.values(state.clubs).filter(c => c.id !== userClub.id);
+      const buyer = others[Math.floor(Math.random() * others.length)];
+      userClub.squad = userClub.squad.filter(id => id !== pid);
+      buyer.squad.push(pid);
+      p.clubId = buyer.id;
+      userClub.budget = Math.round((userClub.budget + p.value) * 10) / 10;
+      saveGame(); haptic('notification', 'success');
+      showToast(`${p.name} продан в ${buyer.name} за €${p.value}M`, 'success');
+      render();
+    }
+
+    function renderTransfersScreen() {
+      const userClub = state.clubs[state.userClubId];
+      let listHTML = '';
+      if (state.transferSubTab === 'buy') {
+        const q = state.transferSearch.trim().toLowerCase();
+        const market = Object.values(state.players)
+          .filter(p => p.clubId !== state.userClubId)
+          .filter(p => state.transferLeague === 'all' || state.clubs[p.clubId].leagueId === state.transferLeague)
+          .filter(p => state.transferPos === 'all' || p.pos === state.transferPos)
+          .filter(p => {
+            if (state.transferPrice === 'all') return true;
+            if (state.transferPrice === '10') return p.value <= 10;
+            if (state.transferPrice === '30') return p.value <= 30;
+            if (state.transferPrice === '70') return p.value <= 70;
+            return p.value > 70;
+          })
+          .filter(p => !q || p.name.toLowerCase().includes(q) || state.clubs[p.clubId].name.toLowerCase().includes(q))
+          .sort((a, b) => b.ovr - a.ovr)
+          .slice(0, 45);
+
+        const leagueOpts = `<option value="all">Вся Европа (218 клубов)</option>`
+          + LEAGUES_META.map(l => `<option value="${l.id}" ${state.transferLeague===l.id?'selected':''}>${l.flag} ${l.name}</option>`).join('')
+          + `<option value="roe" ${state.transferLeague==='roe'?'selected':''}>🇪🇺 Остальная Европа (36)</option>`;
+        const priceOpts = [['all','Любая цена'],['10','До €10M'],['30','До €30M'],['70','До €70M'],['70+','€70M+']]
+          .map(([v, l]) => `<option value="${v}" ${state.transferPrice===v?'selected':''}>${l}</option>`).join('');
+        const posBtns = ['all','ВР','ЗАЩ','ПЗ','НАП'].map(pos => `
+          <button data-tr-pos="${pos}" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border ${
+            state.transferPos === pos ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-900 text-slate-300 border-slate-800'
+          }">${pos === 'all' ? 'Все' : pos}</button>
+        `).join('');
+
+        listHTML = `
+          <div class="flex flex-col gap-2 mb-3">
+            <input id="tr-search-input" type="text" value="${state.transferSearch}" placeholder="Поиск игрока или клуба (Кейн, Бавария...)"
+              class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"/>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="tr-league-select" class="bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none">${leagueOpts}</select>
+              <select id="tr-price-select" class="bg-slate-900 border border-slate-800 rounded-xl px-2.5 py-2 text-xs text-white focus:outline-none">${priceOpts}</select>
+            </div>
+            <div class="flex gap-1.5">${posBtns}</div>
+          </div>
+          <div class="flex flex-col gap-2">
+            ${market.length ? market.map(p => {
+              const c = state.clubs[p.clubId], canAfford = userClub.budget >= p.value;
+              return `
+                <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3 flex items-center gap-2.5">
+                  <button data-info-pid="${p.id}" class="flex-1 flex items-center gap-2.5 text-left min-w-0">
+                    ${renderFaceSVG(p.name, c.colors[0], 38)}
+                    <div class="flex-1 min-w-0">
+                      <div class="font-bold text-xs text-white truncate">${p.name}</div>
+                      <div class="flex items-center gap-1 text-[10px] text-slate-400 mt-0.5">${renderCrestSVG(c, 15)} <span class="truncate">${c.flag || ''} ${c.name}</span> • <span>${p.pos}</span></div>
+                    </div>
+                  </button>
+                  <div class="text-right shrink-0 flex items-center gap-2">
+                    <div>
+                      <div class="text-xs font-black text-white">OVR ${p.ovr}</div>
+                      <div class="text-[11px] font-bold text-amber-400">€${p.value}M</div>
+                    </div>
+                    <button data-buy-pid="${p.id}" class="px-3 py-2 rounded-xl text-xs font-extrabold ${canAfford ? 'bg-emerald-500 text-slate-950 active:scale-95' : 'bg-slate-800 text-slate-500'}">Купить</button>
+                  </div>
+                </div>
+              `;
+            }).join('') : `<div class="text-center text-xs text-slate-500 py-8">Игроки не найдены</div>`}
+          </div>
+        `;
+      } else {
+        listHTML = `
+          <div class="flex flex-col gap-2">
+            ${userClub.squad.map(id => state.players[id]).filter(Boolean).map(p => `
+              <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3 flex items-center gap-2.5">
+                ${renderFaceSVG(p.name, userClub.colors[0], 38)}
+                <div class="flex-1 min-w-0">
+                  <div class="font-bold text-xs text-white truncate">${p.name}</div>
+                  <div class="text-[10px] text-slate-400">${p.pos} • OVR ${p.ovr} • ${p.age} лет</div>
+                </div>
+                <button data-sell-pid="${p.id}" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-500/40 text-rose-400 text-xs font-bold">Продать €${p.value}M</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="p-4 content-safe-bottom anim-in">
+          <div class="flex items-center justify-between mb-3">
+            <h1 class="text-lg font-black">Трансферный рынок</h1>
+            <div class="px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-extrabold">€${userClub.budget}M</div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            <button data-tr-sub="buy" class="py-2 rounded-xl text-xs font-bold border ${state.transferSubTab==='buy' ? 'bg-slate-800 text-white border-slate-600' : 'bg-slate-900/60 text-slate-400 border-slate-800'}">Покупка (Европа)</button>
+            <button data-tr-sub="sell" class="py-2 rounded-xl text-xs font-bold border ${state.transferSubTab==='sell' ? 'bg-slate-800 text-white border-slate-600' : 'bg-slate-900/60 text-slate-400 border-slate-800'}">Продать своих</button>
+          </div>
+          ${listHTML}
+        </div>
+      `;
+    }
+
+    function bindTransfersEvents() {
+      document.querySelectorAll('[data-tr-sub]').forEach(btn => btn.addEventListener('click', () => { state.transferSubTab = btn.dataset.trSub; haptic('selection'); render(); }));
+      const searchInp = document.getElementById('tr-search-input');
+      if (searchInp) {
+        searchInp.addEventListener('input', (e) => {
+          state.transferSearch = e.target.value;
+          const pos = searchInp.selectionStart;
+          render();
+          const newInp = document.getElementById('tr-search-input');
+          if (newInp) { newInp.focus(); newInp.setSelectionRange(pos, pos); }
+        });
+      }
+      const lgSel = document.getElementById('tr-league-select');
+      if (lgSel) lgSel.addEventListener('change', e => { state.transferLeague = e.target.value; haptic('selection'); render(); });
+      const prSel = document.getElementById('tr-price-select');
+      if (prSel) prSel.addEventListener('change', e => { state.transferPrice = e.target.value; haptic('selection'); render(); });
+      document.querySelectorAll('[data-tr-pos]').forEach(btn => btn.addEventListener('click', () => { state.transferPos = btn.dataset.trPos; haptic('selection'); render(); }));
+      document.querySelectorAll('[data-buy-pid]').forEach(btn => btn.addEventListener('click', () => buyPlayer(btn.dataset.buyPid)));
+      document.querySelectorAll('[data-sell-pid]').forEach(btn => btn.addEventListener('click', () => sellPlayer(btn.dataset.sellPid)));
+      document.querySelectorAll('[data-info-pid]').forEach(btn => btn.addEventListener('click', () => openPlayerModal(btn.dataset.infoPid)));
+    }
+
+    /* --- 11.7 LIVE MATCH SCREEN --- */
+    function renderMatchScreen() {
+      if (!liveMatch) { state.tab = 'home'; return renderHomeScreen(); }
+      const home = state.clubs[liveMatch.home], away = state.clubs[liveMatch.away];
+      const possH = Math.round((liveMatch.possH / (liveMatch.possH + liveMatch.possA)) * 100);
+      const possA = 100 - possH;
+
+      const eventsHTML = liveMatch.events.slice(0, 25).map(ev => {
+        const bg = ev.type === 'goal' ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200 font-bold'
+                 : ev.type === 'card' ? 'bg-amber-500/10 border-amber-500/30 text-amber-200'
+                 : ev.type === 'whistle' ? 'bg-slate-800/80 border-slate-700 text-slate-200 font-semibold'
+                 : 'bg-slate-900/70 border-slate-800/80 text-slate-300';
+        return `<div class="px-3 py-2 rounded-xl border text-xs flex items-start gap-2 ${bg}"><span class="font-mono font-bold text-slate-400 shrink-0 w-7">${ev.min}'</span><span class="leading-snug">${ev.text}</span></div>`;
+      }).join('');
+
+      const mentBtns = MENTALITIES.map(m => `
+        <button data-live-ment="${m.id}" class="py-1.5 rounded-xl text-[10px] font-bold border ${
+          state.mentality === m.id ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-900 text-slate-400 border-slate-800'
+        }">${m.label}</button>
+      `).join('');
+
+      return `
+        <div class="p-4 content-safe-bottom">
+          <div class="bg-[#111827] border border-slate-800 rounded-3xl p-4 mb-3 shadow-lg">
+            <div class="flex items-center justify-between text-[11px] font-bold mb-2">
+              <span class="px-2 py-0.5 rounded-full border text-[10px] ${liveMatch.ctx.badgeCls}">${liveMatch.ctx.compName}</span>
+              <span class="px-2.5 py-0.5 rounded-full ${liveMatch.finished ? 'bg-slate-700 text-white' : 'bg-emerald-500/20 text-emerald-400'}">${liveMatch.finished ? 'Окончен' : liveMatch.minute + "'"}</span>
+            </div>
+            <div class="grid grid-cols-3 items-center gap-2">
+              <div class="flex flex-col items-center text-center">${renderCrestSVG(home, 46)}<div class="text-xs font-bold mt-1 truncate max-w-full">${home.name}</div></div>
+              <div class="text-center">
+                <div class="text-3xl font-black tracking-tight ${liveMatch.bannerText ? 'text-emerald-400 goal-pulse' : 'text-white'}">${liveMatch.hg} : ${liveMatch.ag}</div>
+                ${liveMatch.penH !== null ? `<div class="text-xs font-extrabold text-amber-400 mt-0.5">пен. ${liveMatch.penH} : ${liveMatch.penA}</div>` : ''}
+              </div>
+              <div class="flex flex-col items-center text-center">${renderCrestSVG(away, 46)}<div class="text-xs font-bold mt-1 truncate max-w-full">${away.name}</div></div>
+            </div>
+            ${liveMatch.penH !== null ? `
+              <div class="mt-3 pt-2.5 border-t border-slate-800 text-[11px] flex flex-col gap-1">
+                <div class="flex items-center justify-between"><span class="text-slate-400 truncate max-w-[110px]">${home.name}</span><span>${liveMatch.penLogH.join(' ')}</span></div>
+                <div class="flex items-center justify-between"><span class="text-slate-400 truncate max-w-[110px]">${away.name}</span><span>${liveMatch.penLogA.join(' ')}</span></div>
+              </div>
+            ` : ''}
+          </div>
+
+          <div class="relative rounded-2xl overflow-hidden border border-slate-700/80 mb-3 bg-[#0f5132]">
+            <svg viewBox="0 0 200 110" class="w-full h-auto block">
+              <rect x="0" y="0" width="25" height="110" fill="#135e3b"/><rect x="50" y="0" width="25" height="110" fill="#135e3b"/>
+              <rect x="100" y="0" width="25" height="110" fill="#135e3b"/><rect x="150" y="0" width="25" height="110" fill="#135e3b"/>
+              <rect x="6" y="6" width="188" height="98" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
+              <line x1="100" y1="6" x2="100" y2="104" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
+              <circle cx="100" cy="55" r="14" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
+              <rect x="6" y="30" width="24" height="50" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
+              <rect x="170" y="30" width="24" height="50" fill="none" stroke="rgba(255,255,255,0.4)" stroke-width="1.2"/>
+              <circle cx="${liveMatch.ballX * 2}" cy="${liveMatch.ballY * 1.1}" r="20" fill="${liveMatch.ballX > 50 ? home.colors[0] : away.colors[0]}" opacity="0.28" style="transition: all 0.35s ease"/>
+              <circle cx="${liveMatch.ballX * 2}" cy="${liveMatch.ballY * 1.1}" r="4.2" fill="#ffffff" stroke="#0f172a" stroke-width="1.3" style="transition: all 0.35s ease"/>
+            </svg>
+            ${liveMatch.bannerText ? `<div class="absolute inset-x-4 top-1/2 -translate-y-1/2 py-2 px-4 rounded-2xl bg-slate-950/90 border border-emerald-400 text-center font-black text-emerald-400 text-sm shadow-xl">${liveMatch.bannerText}</div>` : ''}
+          </div>
+
+          ${!liveMatch.finished ? `
+            <div class="grid grid-cols-4 gap-1.5 mb-2.5">
+              <button data-speed="1" class="py-2 rounded-xl text-xs font-bold border ${liveMatch.speed===1 ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-900 text-slate-300 border-slate-800'}">1x</button>
+              <button data-speed="2" class="py-2 rounded-xl text-xs font-bold border ${liveMatch.speed===2 ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-900 text-slate-300 border-slate-800'}">2x</button>
+              <button data-speed="4" class="py-2 rounded-xl text-xs font-bold border ${liveMatch.speed===4 ? 'bg-emerald-500 text-slate-950 border-emerald-400' : 'bg-slate-900 text-slate-300 border-slate-800'}">4x</button>
+              <button id="btn-live-quick" class="py-2 rounded-xl text-xs font-bold bg-slate-800 text-amber-300 border border-slate-700">⚡ Итог</button>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 mb-2.5">${mentBtns}</div>
+            <button id="btn-live-sub" class="w-full py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs font-bold text-white mb-3">🔄 Замена (осталось ${liveMatch.subsLeft})</button>
+          ` : `
+            <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-2xl p-3.5 mb-3 flex items-center justify-between">
+              <div>
+                <div class="text-xs font-bold text-emerald-400">Призовые за матч</div>
+                <div class="text-sm font-black text-white">+€${liveMatch.prizeEarned}M в бюджет</div>
+              </div>
+              <button id="btn-after-match" class="px-5 py-2.5 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-xs">
+                ${state.calIdx >= SEASON_CALENDAR.length ? 'Итоги сезона' : 'Далее'}
+              </button>
+            </div>
+          `}
+
+          <div class="bg-[#111827] border border-slate-800 rounded-2xl p-3 mb-3 text-xs">
+            <div class="flex justify-between mb-1"><span class="font-bold">${possH}%</span><span class="text-slate-400">Владение</span><span class="font-bold">${possA}%</span></div>
+            <div class="flex justify-between mb-1"><span class="font-bold">${liveMatch.shotsH} (${liveMatch.onTargetH})</span><span class="text-slate-400">Удары (в створ)</span><span class="font-bold">${liveMatch.shotsA} (${liveMatch.onTargetA})</span></div>
+            <div class="flex justify-between"><span class="font-bold">${liveMatch.xgH.toFixed(2)}</span><span class="text-slate-400">xG</span><span class="font-bold">${liveMatch.xgA.toFixed(2)}</span></div>
+          </div>
+
+          <div class="text-[11px] font-bold uppercase text-slate-400 mb-2">События матча</div>
+          <div class="flex flex-col gap-1.5 max-h-[240px] overflow-y-auto no-scrollbar">${eventsHTML}</div>
+        </div>
+      `;
+    }
+
+    function bindMatchEvents() {
+      const btnQuick = document.getElementById('btn-live-quick');
+      if (btnQuick) btnQuick.addEventListener('click', quickFinishMatch);
+      document.querySelectorAll('[data-speed]').forEach(btn => btn.addEventListener('click', () => { if (!liveMatch) return; liveMatch.speed = Number(btn.dataset.speed); haptic('selection'); runMatchLoop(); render(); }));
+      document.querySelectorAll('[data-live-ment]').forEach(btn => btn.addEventListener('click', () => { state.mentality = btn.dataset.liveMent; haptic('selection'); render(); }));
+      const btnSub = document.getElementById('btn-live-sub');
+      if (btnSub) btnSub.addEventListener('click', () => { if (!liveMatch || liveMatch.subsLeft <= 0) { showToast('Лимит замен исчерпан', 'warning'); return; } liveMatch.paused = true; openSubstitutionModal(); });
+      const btnAfter = document.getElementById('btn-after-match');
+      if (btnAfter) btnAfter.addEventListener('click', () => { liveMatch = null; state.tab = 'home'; render(); if (state.calIdx >= SEASON_CALENDAR.length) openSeasonEndModal(); });
+    }
+
+    /* --- 11.8 MODALS --- */
+    function openPlayerModal(pid) {
+      const p = state.players[pid];
+      if (!p) return;
+      const club = state.clubs[p.clubId], isMine = p.clubId === state.userClubId;
+      const totalEuroG = (p.euroGoals?.ucl || 0) + (p.euroGoals?.uel || 0) + (p.euroGoals?.uecl || 0);
+      openModal(`
+        <div class="flex flex-col items-center text-center">
+          <div class="relative mb-3">${renderFaceSVG(p.name, club.colors[0], 84)}<div class="absolute -bottom-1 -right-2">${renderCrestSVG(club, 32)}</div></div>
+          <h2 class="text-lg font-black text-white">${p.name}</h2>
+          <div class="text-xs text-slate-400 mb-4">${club.flag || ''} ${club.name} • ${p.pos} • ${p.age} лет</div>
+          <div class="grid grid-cols-4 gap-2 w-full mb-4">
+            <div class="bg-slate-900 rounded-2xl p-2.5 border border-slate-800"><div class="text-[10px] text-slate-400">OVR</div><div class="text-lg font-black text-emerald-400">${p.ovr}</div></div>
+            <div class="bg-slate-900 rounded-2xl p-2.5 border border-slate-800"><div class="text-[10px] text-slate-400">Лига</div><div class="text-lg font-black text-white">⚽${p.goals}</div></div>
+            <div class="bg-slate-900 rounded-2xl p-2.5 border border-slate-800"><div class="text-[10px] text-slate-400">Евро</div><div class="text-lg font-black text-sky-400">⚽${totalEuroG}</div></div>
+            <div class="bg-slate-900 rounded-2xl p-2.5 border border-slate-800"><div class="text-[10px] text-slate-400">Цена</div><div class="text-sm font-black text-amber-400 mt-1">€${p.value}M</div></div>
+          </div>
+          <div class="w-full flex flex-col gap-2">
+            ${isMine ? `<button id="modal-sell-btn" class="w-full py-3 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-400 font-bold text-sm">Продать за €${p.value}M</button>`
+                     : `<button id="modal-buy-btn" class="w-full py-3 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-sm">Купить за €${p.value}M</button>`}
+            <button id="modal-close-btn" class="w-full py-3 rounded-2xl bg-slate-800 text-slate-300 font-bold text-sm">Закрыть</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('modal-close-btn').addEventListener('click', closeModal);
+      const sb = document.getElementById('modal-sell-btn'); if (sb) sb.addEventListener('click', () => { sellPlayer(pid); closeModal(); });
+      const bb = document.getElementById('modal-buy-btn'); if (bb) bb.addEventListener('click', () => { buyPlayer(pid); closeModal(); });
+    }
+
+    function openSubstitutionModal() {
+      const club = state.clubs[state.userClubId];
+      const xi = club.squad.slice(0, 11).map(id => state.players[id]);
+      const bench = club.squad.slice(11).map(id => state.players[id]);
+      let outId = null;
+      const renderSubUI = () => {
+        openModal(`
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="font-black text-base">Замена (осталось ${liveMatch.subsLeft})</h3>
+              <button id="sub-cancel" class="text-xs font-bold text-slate-400">Закрыть</button>
+            </div>
+            <div class="text-xs text-emerald-400 font-bold mb-2">${!outId ? '1. Кого заменить?' : '2. Кого выпустить?'}</div>
+            <div class="flex flex-col gap-1.5 max-h-[55dvh] overflow-y-auto">
+              ${(!outId ? xi : bench).map(p => `
+                <button data-sub-pick="${p.id}" class="w-full p-2.5 rounded-xl bg-slate-900 border border-slate-800 flex items-center justify-between text-left">
+                  <div class="flex items-center gap-2.5">${renderFaceSVG(p.name, club.colors[0], 34)}<div><div class="text-xs font-bold text-white">${p.name}</div><div class="text-[10px] text-slate-400">${p.pos} • Выносл. ${p.stamina}%</div></div></div>
+                  <span class="font-black text-sm text-emerald-400">${p.ovr}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `);
+        document.getElementById('sub-cancel').addEventListener('click', () => { closeModal(); if (liveMatch) liveMatch.paused = false; });
+        document.querySelectorAll('[data-sub-pick]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const pid = btn.dataset.subPick;
+            if (!outId) { outId = pid; haptic('selection'); renderSubUI(); }
+            else {
+              const sq = club.squad, i1 = sq.indexOf(outId), i2 = sq.indexOf(pid);
+              if (i1 !== -1 && i2 !== -1) {
+                [sq[i1], sq[i2]] = [sq[i2], sq[i1]];
+                liveMatch.subsLeft--;
+                liveMatch.events.unshift({ min: liveMatch.minute, type: 'whistle', text: `🔄 Замена: ${state.players[pid].name} вместо ${state.players[outId].name}.` });
+                haptic('impact', 'light');
+              }
+              closeModal(); liveMatch.paused = false; render();
+            }
+          });
+        });
+      };
+      renderSubUI();
+    }
+
+    function openSeasonEndModal() {
+      const uclW = state.clubs[state.euroCups.ucl.winner], uelW = state.clubs[state.euroCups.uel.winner];
+      const ueclW = state.clubs[state.euroCups.uecl.winner], uefaSCW = state.clubs[state.superCups.uefa.winner];
+      const leagueRows = LEAGUES_META.map(lg => {
+        const ch = state.clubs[getSortedLeagueStandings(lg.id)[0].clubId];
+        return `<div class="flex items-center justify-between text-xs py-1.5 border-b border-slate-800/80"><span class="text-slate-400">${lg.flag} ${lg.name}</span><span class="font-bold text-white flex items-center gap-1.5">${renderCrestSVG(ch, 18)} ${ch.name}</span></div>`;
+      }).join('');
+
+      openModal(`
+        <div>
+          <div class="text-center mb-4">
+            <div class="text-3xl mb-1">🏆</div>
+            <div class="text-xs font-bold uppercase text-amber-400">Итоги сезона ${state.season}</div>
+            <h2 class="text-lg font-black text-white">Победители всех турниров</h2>
+          </div>
+          <div class="grid grid-cols-2 gap-2 mb-3">
+            ${[['🏆 ЛЧ', uclW],['🟠 ЛЕ', uelW],['🟢 ЛК', ueclW],['🇪🇺 Суперкубок', uefaSCW]].map(([label, c]) => `
+              <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 flex items-center gap-2">
+                ${c ? renderCrestSVG(c, 28) : ''}
+                <div class="min-w-0"><div class="text-[10px] text-slate-400 font-bold">${label}</div><div class="text-xs font-extrabold text-white truncate">${c ? c.name : '-'}</div></div>
+              </div>
+            `).join('')}
+          </div>
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 mb-4">
+            <div class="text-[10px] font-bold uppercase text-emerald-400 mb-1">Чемпионы 10 лиг</div>
+            ${leagueRows}
+          </div>
+          <button id="btn-start-next-season" class="w-full py-3.5 rounded-2xl bg-emerald-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/20">Начать Сезон ${state.season + 1} →</button>
+        </div>
+      `);
+      document.getElementById('btn-start-next-season').addEventListener('click', startNextSeason);
+    }
+
+    /* =========================================================================
+     * 12. NAVIGATION & INIT
+     * ========================================================================= */
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        if (liveMatch && !liveMatch.finished) { showToast('Завершите текущий матч', 'warning'); return; }
+        const nextTab = btn.dataset.tab;
+        if (nextTab === state.tab) return;
+        state.tab = nextTab; state.swapSelectedId = null;
+        haptic('selection'); render(); window.scrollTo({ top: 0, behavior: 'instant' });
+      });
+    });
+
+    window.addEventListener('DOMContentLoaded', () => { initTelegram(); render(); });
+  })();
+  </script>
+</body>
+</html>
